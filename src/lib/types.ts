@@ -172,6 +172,7 @@ export interface Outfit {
   notes?: string;
   favorite?: boolean;
   source?: 'generated' | 'manual' | 'lookcheck' | 'travel';
+  kind?: 'look' | 'combo'; // combo = favourite combination of a few pieces
   photoId?: string;
   demo?: boolean;
   createdAt: number;

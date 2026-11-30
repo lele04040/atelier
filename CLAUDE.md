@@ -1,5 +1,7 @@
 # ATELIER · Regeln für Claude
 
+**ATELIER ist ein eigenständiges Projekt und hat nichts mit Morphobia (Repo peekaboo) zu tun.** Keine Morphobia-Inhalte, Erinnerungen oder Dateien hier, und nichts von ATELIER in peekaboo.
+
 Der Ersteller ist Anfänger und arbeitet auf Deutsch. Stand und nächster Schritt stehen in **PROJECT_STATUS.md** (immer zuerst lesen). Auftrag und Grundregeln: **MASTERPROMPT.md**.
 
 ## Grundregeln

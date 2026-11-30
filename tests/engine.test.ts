@@ -113,6 +113,16 @@ describe('Look engine', () => {
     expect(Math.abs(again.score - l.score)).toBeLessThan(3);
   });
 
+  it('prefers a saved favourite combination and explains it', () => {
+    const trousers = items.find((i) => i.sub === 'suit_trousers')!;
+    const sneakers = items.find((i) => i.brand === 'Alexander McQueen')!;
+    const favoriteCombos = [{ name: 'Black Tailoring', ids: [trousers.id, sneakers.id] }];
+    const looks = generate(ctx({ favoriteCombos, weather: WEATHER_PRESETS.spring, count: 3 })).looks;
+    expect(looks.some((l) => l.slots.bottom === trousers.id && l.slots.shoes === sneakers.id)).toBe(true);
+    const fav = looks.find((l) => l.slots.bottom === trousers.id && l.slots.shoes === sneakers.id)!;
+    expect(fav.reasons[0]).toMatch(/Lieblingskombi/);
+  });
+
   it('All Black mode only uses black or charcoal clothing', () => {
     const l = generate(ctx({ style: 'all_black', weather: WEATHER_PRESETS.autumn })).looks[0];
     if (l) for (const s of ['base', 'mid', 'jacket', 'coat', 'bottom', 'shoes'] as const) if (l.slots[s]) expect(['black', 'anthracite']).toContain(byId(l.slots[s]).colors[0]);

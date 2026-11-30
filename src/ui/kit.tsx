@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, X, Star, Loader2 } from 'lucide-react';
 import { back } from '../lib/router';
 import { grade, gradeLabel } from '../engine/outfit';
@@ -154,16 +155,19 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y0: number; dy: number; t: number } | null>(null);
   const [dy, setDy] = useState(0);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     setDy(0);
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
-  return (
+  // Portal: pages animate with transform, which would trap a fixed sheet below the tab bar.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 rise" style={{ background: 'var(--scrim)' }} onClick={onClose} />
       <div
@@ -191,7 +195,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         <div className="max-h-[calc(88dvh-80px)] overflow-y-auto px-5 pb-10 pb-safe">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

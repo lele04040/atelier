@@ -62,6 +62,7 @@ export default function Wardrobe() {
         <IconBtn label="Ansicht" onClick={() => setView(view === 'grid' ? 'list' : 'grid')}>{view === 'grid' ? <List size={17} /> : <LayoutGrid size={17} />}</IconBtn>
       </div>
       <ChipRow className="mt-4">
+        <Chip active={fav} onClick={() => setFav(!fav)}><Heart size={14} className={fav ? 'fill-current' : ''} />Favoriten</Chip>
         {FILTER_GROUPS.map((f) => {
           const n = items.filter((i) => !['sold', 'archived', 'wishlist'].includes(i.status) && (!f.groups.length || f.groups.includes(i.group))).length;
           return <Chip key={f.id} active={cat === f.id} onClick={() => setCat(f.id)}>{f.de}{n ? <span className="opacity-60">{n}</span> : null}</Chip>;

@@ -4,7 +4,7 @@
 |---|---|---|
 | items | alle Produkte (Kleidung bis Pflege) | id, group, sub, status, favorite, updatedAt, lastWorn, barcode, demo, *colors |
 | images | Blobs: original, cutout (PNG), thumb, selfie | id, kind |
-| outfits | gespeicherte Looks mit Slots, Layout, Positionen | id, createdAt, favorite, occasion |
+| outfits | gespeicherte Looks (`kind: 'look'`) und Lieblingskombis (`kind: 'combo'`, nur einige Slots), `favorite`, Layout, Positionen | id, createdAt, favorite, occasion |
 | wear | Tragetagebuch (Datum, Teile, Anlass, Note, Wetter) | id, date, outfitId |
 | plans | geplante Looks im Kalender | id, date |
 | feedback | Feedback-Tags je Look | id, date |

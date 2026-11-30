@@ -7,6 +7,7 @@ import { Garment } from './garments';
 import { cx } from './kit';
 import { colorName } from '../lib/colors';
 import { weatherProfile } from '../engine/fragrance';
+import { Heart } from 'lucide-react';
 
 export function useImageUrl(id?: string) {
   const blob = useLiveQuery(() => (id ? db.images.get(id).then((r) => r?.blob) : undefined), [id]);
@@ -31,18 +32,25 @@ export function ItemImage({ item, className, prefer = 'cutout', fit = 'contain' 
 }
 
 export function ItemTile({ item, onClick, sub, badge }: { item: Item; onClick?: () => void; sub?: string; badge?: React.ReactNode }) {
+  const toggleFav = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    await db.items.update(item.id, { favorite: !item.favorite, updatedAt: Date.now() });
+  };
   return (
-    <button onClick={onClick} className="press group block w-full text-left">
+    <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} className="press group block w-full cursor-pointer text-left">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] border border-line bg-photo">
         <ItemImage item={item} className="absolute inset-0 h-full w-full p-4" />
         {badge && <div className="absolute left-2 top-2">{badge}</div>}
-        {item.demo && <div className="absolute right-2 top-2 rounded-full bg-surface-2 px-2 py-0.5 text-[0.62rem] tracking-wider text-muted">DEMO</div>}
+        {item.demo && <div className="absolute right-2 top-2 rounded-full bg-white/80 px-2 py-0.5 text-[0.62rem] tracking-wider text-[#625e57]">DEMO</div>}
+        <button onClick={toggleFav} aria-label={item.favorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten'} className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[#161514] backdrop-blur">
+          <Heart size={16} className={item.favorite ? 'fill-[#7d6544] text-[#7d6544]' : ''} />
+        </button>
       </div>
       <div className="mt-2 px-1">
         <div className="truncate text-[0.86rem] font-medium">{item.name}</div>
         <div className="truncate t-small text-muted">{sub ?? [item.brand, SUB[item.sub]?.de].filter(Boolean).join(' · ')}</div>
       </div>
-    </button>
+    </div>
   );
 }
 

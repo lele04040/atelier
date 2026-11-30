@@ -1,6 +1,6 @@
 # Projektstand ATELIER
 
-**Stand 30.11.2026 · Version 0.1 · Phase 1 bis 3 umgesetzt**
+**Stand 30.11.2026 · Version 0.2 · Phase 1 bis 3 umgesetzt, Favoriten dazu**
 
 ## JETZT DRAN
 1. Ersteller: Repo `atelier` auf GitHub anlegen, Code pushen lassen, Pages aktivieren (siehe README).
@@ -12,10 +12,12 @@
 - [x] Phase 1: Design-System hell/dunkel, PWA, Navigation, Dexie-Datenbank, alle Kategorien, Fotos, Detail und Bearbeiten, Backup ZIP und AES-256, Wiederherstellen, CSV, App-Sperre PIN und Face ID, Demo-Garderobe, Startprofil-Code
 - [x] Phase 2: Foto mit Freistellen und Farberkennung, Stapel-Import, Duplikaterkennung, Barcode und QR live (zxing-wasm, offline), Open Beauty Facts, Etikett-OCR, Namenssuche (Kataloge + OBF), Link- und Screenshot-Import, optionale KI (Freistellen, Kategorie)
 - [x] Phase 3: Look-Engine mit 12 Kriterien, Wetter (Open-Meteo), Schmuckregeln, Duft und Sprühstösse, Deo-Verträglichkeit, Collagen und PNG-Export, Feedback und Lernen, Look des Tages, Look-Check mit Claude-Brücke, Chat-Stylist, Wochenplan
+- [x] Favoriten: Lieblingslooks, Lieblingskombis (fliessen in die Vorschläge ein), Lieblingsteile, eigener Bereich, Herz in der Garderobe
+- [x] Start mit einem Knopf: Stil-Profil vorbelegt, Standort per Tipp, Startprofil-Code optional per Zwischenablage
 - [x] Vorgezogen aus Phase 4: Reisen mit Packliste, Entdecken und Wunschliste, Kalender, Statistik, Wäsche, Grooming-Routinen mit Wirkstoff-Konflikten
 
 ## Teststatus
-`npm test`: 23 Tests grün (Engine, Regeln, Duft, Deo, Routinen, Reise, Parser, Backup). Playwright-Durchlauf auf iPhone-14-Grösse hell und dunkel ohne Konsolenfehler, Foto-Scan bis Speichern geprüft.
+`npm test`: 24 Tests grün (Engine, Regeln, Duft, Deo, Routinen, Reise, Parser, Backup). Playwright-Durchlauf auf iPhone-14-Grösse hell und dunkel ohne Konsolenfehler, Foto-Scan bis Speichern geprüft.
 
 ## Bekannte Grenzen
 - Live-Wetter in der Entwicklungsumgebung teils durch das gemeinsame Open-Meteo-Tageslimit (429) begrenzt. In der App: Cache und manuelle Eingabe.

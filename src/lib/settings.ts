@@ -2,12 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getSetting, setSetting } from './db';
 import type { Learned, Profile, Currency } from './types';
 
+// Style preferences only. Personal identifiers (height, wrist, city) never live in the code.
 export const DEFAULT_PROFILE: Profile = {
-  styles: [],
-  colors: [],
+  styles: ['modern_old_money', 'quiet_luxury', 'smart_casual', 'minimal_street', 'european', 'contemporary', 'business_casual', 'modern_classic', 'monochrome', 'clean'],
+  colors: ['black', 'white', 'offwhite', 'grey', 'anthracite', 'beige', 'cream', 'navy', 'brown', 'olive'],
   avoidColors: [],
-  rules: { alwaysNecklace: false, oneOnLeftWrist: true, rightWristFree: true, silver: true, noLogos: true, maxAccessories: 4 },
-  hair: { part: 'none', natural: true, simple: true },
+  rules: { alwaysNecklace: true, oneOnLeftWrist: true, rightWristFree: true, silver: true, noLogos: true, maxAccessories: 4 },
+  hair: { part: 'middle', natural: true, simple: true },
   experiment: 35,
 };
 

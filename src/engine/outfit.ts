@@ -42,6 +42,7 @@ export interface EngineCtx {
   seed?: number;
   recent?: Record<string, number>; // item id -> days since worn (0 today, 1 yesterday)
   count?: number;
+  favoriteCombos?: { name: string; ids: string[] }[]; // saved favourite combinations
   effect?: string;
 }
 
@@ -529,6 +530,9 @@ export function evaluate(slots: Partial<Record<Slot, string>>, ctx: EngineCtx, o
   if (ctx.weather?.rain) grooming.push('Regenschirm mitnehmen.');
   if (occ.id === 'date') grooming.push('Frisch rasiert oder Bart getrimmt, Lippenpflege.');
 
+  const allIds = new Set(Object.values(outSlots).filter(Boolean) as string[]);
+  const favCombo = (ctx.favoriteCombos || []).find((c) => c.ids.length >= 2 && c.ids.every((id) => allIds.has(id)));
+  if (favCombo && ce.valid) { crit.prefs = Math.min(100, (crit.prefs ?? 62) + 10); reasons.unshift(`Enthält deine Lieblingskombi „${favCombo.name}“.`); }
   const score = ce.valid ? Math.round(weighted(crit, variant)) : 0;
   const palette = harmony(visibleClothing(parts).map((i) => colorOf(i) || '')).palette;
   if (scent?.reasons.length) reasons.push(`Duft: ${scent.reasons[0]}`);
@@ -612,6 +616,7 @@ export function generate(ctx: EngineCtx): { looks: Look[]; missing: string[] } {
   const jackOpts: (Item | null)[] = forced.jacket ? jackets : [null, ...jackets];
   const coatOpts: (Item | null)[] = forced.coat ? coats : [null, ...coats];
   type Cand = { parts: Parts; s: number; q: number };
+  const comboClothing = (ctx.favoriteCombos || []).map((fc) => fc.ids.filter((id) => CLOTHING_SLOTS.includes(slotOf(all.find((x) => x.id === id) ?? ({ sub: '' } as Item))))).filter((ids) => ids.length >= 2);
   const cands: Cand[] = [];
   for (const c of coreTop) for (const m of midOpts) for (const j of jackOpts) for (const co of coatOpts) {
     if (!c.base && !m) continue;
@@ -622,7 +627,9 @@ export function generate(ctx: EngineCtx): { looks: Look[]; missing: string[] } {
     const e = evalClothing(parts, ctx, occ, style, variant);
     if (!e.valid) continue;
     const q = weighted(e.crit, variant);
-    cands.push({ parts, q, s: q - recentPenalty([c.base, m, j, co, c.bottom, c.shoes]) + rnd() * noiseAmp });
+    const ids = new Set([c.base, m, j, co, c.bottom, c.shoes].filter(Boolean).map((i) => i!.id));
+    const fav = comboClothing.some((fc) => fc.every((id) => ids.has(id)));
+    cands.push({ parts, q, s: q - recentPenalty([c.base, m, j, co, c.bottom, c.shoes]) + rnd() * noiseAmp + (fav ? (variant === 'bold' ? 1 : 4) : 0) });
   }
   cands.sort((a, b) => b.s - a.s);
 

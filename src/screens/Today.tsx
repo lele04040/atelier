@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Sun, CloudSun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning, RefreshCw, ScanLine, MapPin, CalendarDays, ShieldCheck } from 'lucide-react';
+import { Sun, CloudSun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning, RefreshCw, ScanLine, MapPin, CalendarDays, ShieldCheck, Heart, LocateFixed } from 'lucide-react';
 import { useEngineBase } from '../lib/hooks';
-import { db, today, getSetting, setSetting } from '../lib/db';
+import { db, today, getSetting, setSetting, uid } from '../lib/db';
 import { describe } from '../lib/weather';
 import { fmtDate, fmtTemp } from '../lib/i18n';
 import { generate, evaluate, seedFrom, type Look, type EngineCtx } from '../engine/outfit';
 import { OCCASIONS } from '../engine/occasions';
-import { Button, Chip, ChipRow, Empty, Page, Section, cx } from '../ui/kit';
+import { Button, Chip, ChipRow, Empty, Page, Section, cx, toast } from '../ui/kit';
 import { LookCard } from '../ui/LookCard';
 import { Collage } from '../ui/media';
 import { go } from '../lib/router';
@@ -25,6 +25,14 @@ function greeting() {
   return h < 11 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : 'Guten Abend';
 }
 
+function useMyLocation() {
+  if (!navigator.geolocation) { toast('Standort nicht verfügbar'); return; }
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    await db.places.put({ id: uid(), name: 'Mein Standort', lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100, isHome: true });
+    toast('Standort gespeichert');
+  }, () => toast('Standort nicht freigegeben. Ort suchen geht auch.'), { timeout: 15000, maximumAge: 3600_000 });
+}
+
 export default function Today() {
   const base = useEngineBase();
   const { items, profile, learned, prefs, home, weather, recent } = base;
@@ -39,8 +47,9 @@ export default function Today() {
   useEffect(() => setOverride(null), [occasion, shuffle]);
 
   const wx = base.ctxFor(occasion);
-  const ctx: EngineCtx = { items, profile, learned, occasion, weather: wx, recent, seed: seedFrom(today() + occasion) + shuffle * 97, count: 4 };
-  const result = useMemo(() => (items.length ? generate(ctx) : { looks: [], missing: [] }), [items, occasion, shuffle, wx?.feels, wx?.rain, learned, profile]);
+  const ctx: EngineCtx = { items, profile, learned, occasion, weather: wx, recent, seed: seedFrom(today() + occasion) + shuffle * 97, count: 4, favoriteCombos: base.favoriteCombos };
+  const favLooks = useLiveQuery(() => db.outfits.filter((o) => !!o.favorite && o.kind !== 'combo').toArray(), []) ?? [];
+  const result = useMemo(() => (items.length ? generate(ctx) : { looks: [], missing: [] }), [items, occasion, shuffle, wx?.feels, wx?.rain, learned, profile, base.favoriteCombos]);
   const planned = useMemo(() => (plan ? evaluate(plan.slots, { ...ctx, occasion: plan.occasion || occasion }) : null), [plan, items]);
   const main = override ?? planned ?? result.looks[0];
   const alts = result.looks.filter((l) => l !== main).slice(0, 3);
@@ -54,6 +63,15 @@ export default function Today() {
   return (
     <Page kicker={fmtDate(today(), { weekday: 'long', day: 'numeric', month: 'long' })} title={greeting()}>
       {/* weather strip */}
+      {home === null && !base.manual ? (
+        <div className="card p-4">
+          <div className="flex items-center gap-3"><WeatherIcon code={2} size={30} /><div><div className="font-medium">Wetter für deine Looks</div><div className="t-small text-muted">Einmal Standort freigeben, fertig.</div></div></div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" icon={<LocateFixed size={15} />} onClick={() => useMyLocation()}>Standort verwenden</Button>
+            <Button size="sm" variant="secondary" onClick={() => go('/settings?tab=places')}>Ort suchen</Button>
+          </div>
+        </div>
+      ) : (
       <button onClick={() => go('/settings?tab=places')} className="press card flex w-full items-center gap-4 p-4 text-left">
         <div className="text-accent"><WeatherIcon code={weather?.code} size={34} /></div>
         <div className="min-w-0 flex-1">
@@ -72,6 +90,7 @@ export default function Today() {
         </div>
         {weather && base.weatherState === 'offline' && <span className="t-small text-warn">offline</span>}
       </button>
+      )}
       {weather && (
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
           {weather.days.slice(1, 8).map((x) => (
@@ -108,6 +127,19 @@ export default function Today() {
         )}
         {wardrobeCount > 0 && wardrobeCount < 8 && <p className="t-small mt-3 text-muted">Tipp: Ab etwa 15 Kleidungsstücken werden die Looks deutlich abwechslungsreicher.</p>}
       </Section>
+
+      {favLooks.length > 0 && (
+        <Section title="Deine Lieblingslooks" action={<button onClick={() => go('/favorites')} className="t-small text-muted">Alle</button>}>
+          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
+            {favLooks.slice(0, 8).map((o) => (
+              <button key={o.id} onClick={() => go(`/outfits/${o.id}`)} className="press w-40 shrink-0 text-left">
+                <Collage slots={o.slots} items={items} layout="flatlay" positions={o.positions} />
+                <div className="mt-1 flex items-center gap-1 truncate font-serif text-base"><Heart size={12} className="shrink-0 fill-accent text-accent" />{o.name}</div>
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {alts.length > 0 && (
         <Section title="Alternativen">

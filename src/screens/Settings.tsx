@@ -214,7 +214,7 @@ function Data() {
       </Section>
       <Section title="Über ATELIER">
         <Card className="t-small space-y-1 text-muted">
-          <p>Version 0.1 · Phase 1 bis 3 · Privat, lokal, ohne Konto.</p>
+          <p>Version 0.2 · Phase 1 bis 3, Favoriten · Privat, lokal, ohne Konto.</p>
           <p>Offene Bausteine: React, Dexie, Tailwind CSS, Lucide (ISC), barcode-detector/zxing-wasm (MIT), Tesseract.js (Apache-2.0), fflate (MIT), Schriften Jost und Cormorant Garamond (OFL).</p>
           <p>Daten: Open-Meteo (CC BY 4.0), Open Beauty Facts (ODbL). Parfüm- und Pflegekatalog aus Allgemeinwissen, bitte prüfen.</p>
         </Card>

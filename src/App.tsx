@@ -17,6 +17,7 @@ import Fragrance from './screens/Fragrance';
 import Grooming from './screens/Grooming';
 import Travel from './screens/Travel';
 import Discover from './screens/Discover';
+import Favorites from './screens/Favorites';
 import SettingsScreen, { applyProfileCode } from './screens/Settings';
 import { Calendar, Analytics, Laundry, Outfits, Guide } from './screens/More';
 import { restoreBackup, isEncrypted } from './lib/backup';
@@ -28,7 +29,7 @@ const TABS = [
   { id: 'stylist', de: 'Stylist', I: Sparkles },
   { id: 'profile', de: 'Profil', I: User },
 ];
-const TAB_OF: Record<string, string> = { item: 'wardrobe', fragrance: 'profile', grooming: 'profile', travel: 'profile', discover: 'profile', calendar: 'profile', analytics: 'profile', laundry: 'profile', outfits: 'profile', settings: 'profile', guide: 'profile' };
+const TAB_OF: Record<string, string> = { item: 'wardrobe', fragrance: 'profile', grooming: 'profile', travel: 'profile', discover: 'profile', calendar: 'profile', analytics: 'profile', laundry: 'profile', outfits: 'profile', settings: 'profile', guide: 'profile', favorites: 'profile' };
 
 function useTheme(theme: 'system' | 'light' | 'dark') {
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function App() {
     case 'grooming': screen = <Grooming />; break;
     case 'travel': screen = <Travel />; break;
     case 'discover': screen = <Discover />; break;
+    case 'favorites': screen = <Favorites />; break;
     case 'calendar': screen = <Calendar />; break;
     case 'analytics': screen = <Analytics />; break;
     case 'laundry': screen = <Laundry />; break;
@@ -183,16 +185,20 @@ function Onboarding() {
         )}
         {step === 'start' && (
           <div className="mt-8 space-y-3">
-            <Button block variant="accent" onClick={() => setStep('code')}>Startprofil-Code einfügen</Button>
+            <Button block size="lg" variant="accent" onClick={() => finish('/today')}>Loslegen</Button>
             <Button block className="!bg-white/10 !text-white" onClick={() => setStep('restore')}>Sicherung wiederherstellen (neues Handy)</Button>
-            <Button block className="!bg-transparent !text-[#cfc9bd]" onClick={() => finish('/profile')}>Ohne Code beginnen</Button>
-            <button className="mx-auto block pt-2 text-[0.8rem] text-[#9a958c] underline" onClick={async () => { setBusy(true); await loadDemo(); await finish(); }}>{busy ? 'Lädt' : 'Erst mit Demo-Garderobe ausprobieren'}</button>
+            <div className="flex justify-center gap-5 pt-2 text-[0.8rem] text-[#9a958c]">
+              <button className="underline" onClick={() => setStep('code')}>Startprofil-Code</button>
+              <button className="underline" onClick={async () => { setBusy(true); await loadDemo(); await finish(); }}>{busy ? 'Lädt' : 'Demo ausprobieren'}</button>
+            </div>
+            <p className="pt-2 text-center text-[0.75rem] text-[#7b766d]">Dein Stil ist schon eingestellt: Modern Old Money, Quiet Luxury, Silberschmuck, Kreuzkette, links Uhr oder Armband. Alles änderbar unter Profil.</p>
           </div>
         )}
         {step === 'code' && (
           <div className="mt-8">
-            <TextArea value={code} onChange={(e) => setCode(e.target.value)} placeholder="ATELIER-PROFIL:{…}" className="!border-white/20 !bg-white/5 font-mono text-[0.75rem] !text-white" />
-            <div className="mt-3 flex gap-2"><Button className="flex-1 !bg-white/10 !text-white" onClick={() => setStep('start')}>Zurück</Button><Button variant="accent" className="flex-1" onClick={async () => { if (await applyProfileCode(code)) { toast('Profil übernommen'); finish('/scan'); } else toast('Code ungültig'); }}>Übernehmen</Button></div>
+            <Button block variant="accent" onClick={async () => { try { const t = await navigator.clipboard.readText(); setCode(t); if (await applyProfileCode(t)) { toast('Profil übernommen'); finish('/today'); } else toast('Kein gültiger Code in der Zwischenablage'); } catch { toast('Bitte unten einfügen'); } }}>Aus Zwischenablage einfügen</Button>
+            <TextArea value={code} onChange={(e) => setCode(e.target.value)} placeholder="oder hier einfügen: ATELIER-PROFIL:{…}" className="mt-3 !border-white/20 !bg-white/5 font-mono text-[0.75rem] !text-white" />
+            <div className="mt-3 flex gap-2"><Button className="flex-1 !bg-white/10 !text-white" onClick={() => setStep('start')}>Zurück</Button><Button variant="accent" className="flex-1" onClick={async () => { if (await applyProfileCode(code)) { toast('Profil übernommen'); finish('/today'); } else toast('Code ungültig'); }}>Übernehmen</Button></div>
           </div>
         )}
         {step === 'restore' && (

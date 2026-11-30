@@ -48,6 +48,8 @@ export function useEngineBase() {
   const { weather, state, manual } = useWeather(home);
   const wear = useLiveQuery(() => db.wear.where('date').aboveOrEqual(new Date(Date.now() - 15 * 86400000).toISOString().slice(0, 10)).toArray(), []) ?? [];
   const recent = useMemo(() => recentFromWear(wear, today()), [wear]);
+  const combos = useLiveQuery(() => db.outfits.filter((o) => o.kind === 'combo').toArray(), []) ?? [];
+  const favoriteCombos = useMemo(() => combos.map((c) => ({ name: c.name, ids: Object.values(c.slots).filter(Boolean) as string[] })), [combos]);
   const ctxFor = (occasion: string, date = today(), preset?: string): EngineCtx['weather'] => {
     if (preset && preset !== 'live' && WEATHER_PRESETS[preset]) return WEATHER_PRESETS[preset];
     if (manual && date === today()) return { feels: manual.temp, max: manual.temp + 3, min: manual.temp - 4, rain: manual.rain, precipProb: manual.rain ? 80 : 10, wind: 10, humidity: manual.humidity, uv: 3, source: 'manual' };
@@ -57,7 +59,7 @@ export function useEngineBase() {
     if (c && date === today() && weather?.humidity !== undefined) c.humidity = weather.humidity;
     return c;
   };
-  return { items, profile, learned, prefs, home, weather, weatherState: state, recent, ctxFor, manual };
+  return { items, profile, learned, prefs, home, weather, weatherState: state, recent, ctxFor, manual, favoriteCombos };
 }
 
 export type WeatherCtxT = WeatherCtx;

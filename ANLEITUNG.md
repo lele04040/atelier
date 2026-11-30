@@ -4,8 +4,9 @@
 1. Den ATELIER-Link in **Safari** öffnen.
 2. Unten auf **Teilen** tippen → **Zum Home-Bildschirm** → **Hinzufügen**.
 3. ATELIER ab jetzt **nur vom Home-Bildschirm** öffnen. iOS speichert Safari-Tab und App getrennt.
-4. Im Willkommensbildschirm **Startprofil-Code einfügen** (aus dem Chat kopieren). Damit sind Stil, Farben, Schmuckregeln und Basel gesetzt.
-5. Optional: Profil → Einstellungen → Sperre: PIN und Face ID.
+4. **Loslegen** tippen. Dein Stil ist schon eingestellt (Modern Old Money, Quiet Luxury, Silber, Kreuzkette, links Uhr oder Armband).
+5. Auf „Heute“ einmal **Standort verwenden** tippen, dann kommt das Wetter automatisch.
+6. Optional: Startprofil-Code (Grösse, Handgelenk, Basel) über „Startprofil-Code“ einfügen, PIN und Face ID unter Profil → Einstellungen → Sperre.
 
 Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf „Installieren“. Daten sind pro Gerät getrennt, Übertragung per Sicherung.
 
@@ -32,10 +33,13 @@ Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf �
 ## 5. Reisen
 Profil → Reisen → Neue Reise. Ort suchen, Daten, Aktivitäten, Gepäck. ATELIER holt das Wetter und packt aus deiner Garderobe, mit Tages-Outfits, Duft, Deo und Pflege in Reisegrösse.
 
-## 6. Neue Ideen
+## 6. Favoriten
+Herz auf jedem Teil in der Garderobe, **Lieblingslook** auf jedem Look, und unter Profil → Favoriten eigene **Lieblingskombis** (z. B. schwarze Anzugshose + weisse Sneakers). Kombis bevorzugt ATELIER in deinen Vorschlägen und erstellt auf Tipp einen Look daraus.
+
+## 7. Neue Ideen
 Profil → Entdecken: welches fehlende Teil die meisten neuen Looks bringt, neue Stilrichtungen mit Pinterest und Instagram, Suchlinks zu Shops, Wunschliste, Budget.
 
-## 7. Sicherung und neues Handy
+## 8. Sicherung und neues Handy
 - **Sichern:** Profil → Einstellungen → Sicherung → Passwort → **Verschlüsselt sichern** → „In Dateien sichern“ → iCloud Drive.
 - **Neues Handy:** Link öffnen → zum Home-Bildschirm → ATELIER öffnen → **Sicherung wiederherstellen** → Datei aus iCloud Drive → Passwort.
 - ATELIER erinnert nach 14 Tagen an eine neue Sicherung.

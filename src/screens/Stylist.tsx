@@ -67,11 +67,11 @@ function Generator({ initialPin }: { initialPin: string | null }) {
   const [style, setStyle] = useState<string>('');
   const [preset, setPreset] = useState('live');
   const [variant, setVariant] = useState<Variant>('default');
-  const [pinned, setPinned] = useState<string[]>(initialPin ? [initialPin] : []);
+  const [pinned, setPinned] = useState<string[]>(initialPin ? initialPin.split(',').filter(Boolean) : []);
   const [seed, setSeed] = useState(1);
   const [overrides, setOverrides] = useState<Record<number, Look>>({});
   const wx = base.ctxFor(occasion, today(), preset);
-  const ctx: EngineCtx = { items, profile, learned, occasion, style: style || undefined, weather: wx, pinned, variant, recent, seed: seedFrom(occasion + style + preset) + seed * 131, count: 3 };
+  const ctx: EngineCtx = { items, profile, learned, occasion, style: style || undefined, weather: wx, pinned, variant, recent, seed: seedFrom(occasion + style + preset) + seed * 131, count: 3, favoriteCombos: base.favoriteCombos };
   const res = useMemo(() => (items.length ? generate(ctx) : null), [items, occasion, style, preset, variant, pinned.join(), seed, wx?.feels, learned]);
   return (
     <div>

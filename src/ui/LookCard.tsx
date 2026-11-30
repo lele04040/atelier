@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, Check, Droplets, Sparkles, Bookmark, MessageCircle, ChevronDown, Shirt } from 'lucide-react';
+import { ArrowLeftRight, Check, Droplets, Sparkles, Heart, MessageCircle, ChevronDown, Shirt } from 'lucide-react';
 import type { Item, Slot } from '../lib/types';
 import { SUB } from '../lib/taxonomy';
 import { colorName } from '../lib/colors';
@@ -26,8 +26,12 @@ export function LookCard({ look, items, ctx, onChange, subtitle, compact, layout
 
   const save = async () => {
     const now = Date.now();
-    await db.outfits.put({ id: uid(), name: look.title, slots: look.slots, occasion: look.occasion, style: look.style, score: look.score, layout: 'flatlay', source: 'generated', createdAt: now, updatedAt: now });
-    toast('Look gespeichert');
+    const key = JSON.stringify(Object.entries(look.slots).filter(([s]) => !['fragrance', 'deo'].includes(s)).sort());
+    const existing = (await db.outfits.toArray()).find((o) => o.kind !== 'combo' && JSON.stringify(Object.entries(o.slots).filter(([s]) => !['fragrance', 'deo'].includes(s)).sort()) === key);
+    if (existing) await db.outfits.update(existing.id, { favorite: true, updatedAt: now });
+    else await db.outfits.put({ id: uid(), name: look.title, slots: look.slots, occasion: look.occasion, style: look.style, score: look.score, layout: 'flatlay', source: 'generated', kind: 'look', favorite: true, createdAt: now, updatedAt: now });
+    await giveFeedback(look.slots, ['like'], look.occasion, items);
+    toast('Als Lieblingslook gespeichert');
   };
   const worn = async () => {
     await markWorn(look.slots, { occasion: look.occasion, score: look.score, weather: ctx.weather ? { t: ctx.weather.feels, code: ctx.weather.code } : undefined });
@@ -124,7 +128,7 @@ export function LookCard({ look, items, ctx, onChange, subtitle, compact, layout
 
           <div className="flex flex-wrap gap-2 border-t border-line p-4">
             <Button size="sm" icon={<Shirt size={15} />} onClick={worn}>Getragen</Button>
-            <Button size="sm" variant="secondary" icon={<Bookmark size={15} />} onClick={save}>Speichern</Button>
+            <Button size="sm" variant="secondary" icon={<Heart size={15} />} onClick={save}>Lieblingslook</Button>
             <Button size="sm" variant="secondary" onClick={() => setFb(true)}>Feedback</Button>
             <Button size="sm" variant="ghost" icon={<MessageCircle size={15} />} onClick={askClaude}>Claude fragen</Button>
           </div>

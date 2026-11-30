@@ -13,6 +13,7 @@
 | Reisen mit Wetter, Packliste, Tages-Outfits | fertig |
 | Entdecken: Lücken, Stile, Shops, Wunschliste, Budget | fertig |
 | Kalender, Statistik, Wäsche, Outfit Studio mit PNG | fertig (Basis) |
+| Favoriten: Looks, Kombis, Teile | fertig |
 | Backup, Wiederherstellen, CSV, Sperre, Demo, Startprofil | fertig |
 | Englisch | teilweise |
 | Push-Erinnerungen, Monatsbericht, Ollama, virtuelle Anprobe | Roadmap |
