@@ -209,3 +209,13 @@ describe('Assistant, parsing, discovery', () => {
     for (const x of g) expect(items.some((i) => i.sub === x.sub && i.colors[0] === x.color)).toBe(false);
   });
 });
+
+describe('Real images', () => {
+  it('builds a precise web image search and a CORS proxy url', async () => {
+    const { webImageSearchUrl, proxied } = await import('../src/scan/images');
+    const u = webImageSearchUrl({ name: 'Oversized Sneaker', brand: 'Alexander McQueen', colors: ['white'], sub: 'sneaker_minimal', group: 'shoes' });
+    expect(decodeURIComponent(u)).toContain('Alexander McQueen Oversized Sneaker Weiss');
+    expect(u).toContain('tbm=isch');
+    expect(proxied('https://images.example.com/a b.jpg')).toContain('wsrv.nl/?url=https%3A%2F%2Fimages.example.com%2Fa%20b.jpg');
+  });
+});

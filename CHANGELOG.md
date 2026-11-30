@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 · 30.11.2026
+- **Echte Bilder:** Jedes Teil bekommt ein echtes Produktbild über Foto, „Bild einfügen“ (aus Shop oder Websuche kopiert), Bild-Link, Shop-Link (Link-Vorschau) oder „Automatisch finden“ (Open Beauty Facts für Parfüm, Deo, Pflege; Auswahl bestätigt der Nutzer). Bilder werden über den freien Bild-Proxy wsrv.nl geladen, freigestellt und lokal gespeichert. Neue Übersicht „Echte Bilder“, Hinweise auf Heute und in der Garderobe.
+
 ## 0.4.0 · 30.11.2026
 - Anprobe **Mitbewegen**: Frontkamera erkennt die Körperhaltung (MediaPipe Pose Landmarker lite, Apache-2.0, selbst gehostet, läuft im Browser), die 3D-Figur folgt live als Spiegelbild. Figur auf Gelenke umgebaut (Rig), Ärmel, Hosenbeine, Schuhe und Uhr folgen mit. Kamerabild bleibt auf dem Gerät.
 

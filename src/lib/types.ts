@@ -127,6 +127,8 @@ export interface Item {
   location?: string;
   notes?: string;
   imageId?: string; // original
+  imageSource?: "photo" | "paste" | "link" | "shop" | "obf" | "web";
+  imageCredit?: string; // where a web image came from (host or product)
   cutoutId?: string; // transparent PNG
   thumbId?: string;
   hash?: string; // perceptual hash for duplicate detection

@@ -1,4 +1,4 @@
-import { Heart, Droplet, Sparkles, LayoutGrid, CalendarDays, Plane, Compass, BarChart3, WashingMachine, Settings, BookOpen, RotateCcw } from 'lucide-react';
+import { Heart, Image as ImageIcon, Droplet, Sparkles, LayoutGrid, CalendarDays, Plane, Compass, BarChart3, WashingMachine, Settings, BookOpen, RotateCcw } from 'lucide-react';
 import { useItems } from '../lib/hooks';
 import { useLearned, useProfile } from '../lib/settings';
 import { updateProfile, updateLearned } from '../lib/settings';
@@ -10,6 +10,7 @@ import { go } from '../lib/router';
 
 const STUDIO = [
   { href: '/favorites', de: 'Favoriten', sub: 'Looks, Kombis, Teile', I: Heart },
+  { href: '/photos', de: 'Echte Bilder', sub: 'Fotos ergänzen', I: ImageIcon },
   { href: '/fragrance', de: 'Fragrance Studio', sub: 'Düfte, Deo, Rotation', I: Droplet },
   { href: '/grooming', de: 'Grooming', sub: 'Routinen, Pflege', I: Sparkles },
   { href: '/outfits', de: 'Outfit Studio', sub: 'Collagen, Export', I: LayoutGrid },

@@ -61,6 +61,10 @@ export default function Wardrobe() {
         <IconBtn label="Filter" onClick={() => setFilters(true)} className={cx((color || fav || status !== 'owned') && 'border-ink')}><SlidersHorizontal size={17} /></IconBtn>
         <IconBtn label="Ansicht" onClick={() => setView(view === 'grid' ? 'list' : 'grid')}>{view === 'grid' ? <List size={17} /> : <LayoutGrid size={17} />}</IconBtn>
       </div>
+      {(() => { const n = items.filter((i) => !i.demo && !i.imageId && !['sold', 'archived'].includes(i.status)).length; return n > 0 ? (
+        <button onClick={() => go('/photos')} className="press mt-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3 text-left">
+          <span className="t-small"><b className="font-medium">{n} {n === 1 ? 'Teil' : 'Teile'} ohne echtes Bild.</b> Jetzt ergänzen, damit Looks echt aussehen.</span><span className="t-small text-accent">Ergänzen</span>
+        </button>) : null; })()}
       <ChipRow className="mt-4">
         <Chip active={fav} onClick={() => setFav(!fav)}><Heart size={14} className={fav ? 'fill-current' : ''} />Favoriten</Chip>
         {FILTER_GROUPS.map((f) => {

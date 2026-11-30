@@ -10,6 +10,7 @@
 | Name | Kataloge (Parfüm, Pflege, Kleidung) + Open Beauty Facts | Kataloge ja |
 | Link | URL-Slug → Händler, Marke, Name, Farbe, Kategorie. Shop-Seiten sind per CORS gesperrt | ja |
 | Screenshot | OCR → Marke, Preis, Name | nach erstem Laden |
+| Echte Bilder | `src/scan/images.ts`: Open Beauty Facts (Barcode, Volltext, Markenliste), microlink Link-Vorschau (og:image, 50 Abrufe/Tag gratis, manche Shops blockieren), wsrv.nl als CORS-Bild-Proxy, Zwischenablage (`navigator.clipboard.read`, Fallback Einsetzen-Feld). Nutzer bestätigt jeden automatischen Treffer | Bild danach lokal |
 | KI (experimentell) | Transformers.js: RMBG-1.4 Freistellen, CLIP Kategorie, nur auf Knopfdruck | nach Download |
 
 Erkannte Werte landen in `unconfirmed` und werden im Editor als „bitte prüfen“ markiert.

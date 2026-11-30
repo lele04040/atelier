@@ -9,6 +9,7 @@ import { searchCatalog, type Draft } from '../catalog/search';
 import { lookupBarcode, searchOBF, gtinFromUrl } from '../scan/lookup';
 import { parseShopLink, parseText, guessSub } from '../scan/parse';
 import { detectCodes, ocr, aiClassify, AI_MODELS } from '../scan/engines';
+import { attachImage, fetchImageBlob, linkPreview } from '../scan/images';
 import { detectActives } from '../engine/grooming';
 import { Badge, Button, Card, Chip, ChipRow, Field, Input, Page, Section, Select, Spinner, cx, toast } from '../ui/kit';
 import { ItemEditor, blankItem } from '../ui/ItemEditor';
@@ -59,11 +60,11 @@ export default function Scan() {
   };
 
   const fromDraft = async (d: Draft) => {
-    const it = draftToItem(d);
+    let it = draftToItem(d);
     if (d._imageUrl) {
-      setBusy('Produktbild wird geladen');
-      const blob = await urlToBlob(d._imageUrl);
-      if (blob) { const p = await prepareImage(blob); it.imageId = await saveImage(p.original, 'original', p.w, p.h); it.thumbId = await saveImage(p.thumb, 'thumb'); }
+      setBusy('Echtes Produktbild wird geladen');
+      const blob = await fetchImageBlob(d._imageUrl);
+      if (blob) it = await attachImage(it, blob, d.url ? 'shop' : 'obf', d._label);
       setBusy(null);
     }
     review(it);
@@ -329,7 +330,13 @@ function LinkMode({ onDraft, onScreenshot }: { onDraft: (d: Draft) => void; onSc
             <Badge tone="accent">{p.retailer}</Badge>{p.brand && <Badge>{p.brand}</Badge>}{p.color && <Badge>{colorName(p.color)}</Badge>}{p.sub && <Badge tone="good">{SUB[p.sub]?.de}</Badge>}
           </div>
           {p.name && <p className="t-body mt-2">{p.name}</p>}
-          <Button className="mt-4" block onClick={() => onDraft({ _label: '', _source: 'Link', group: SUB[p.sub || 'tee'].group, sub: p.sub || 'tee', name: p.name || '', brand: p.brand, retailer: p.retailer, url: p.url, colors: p.color ? [p.color] : [], source: 'link', unconfirmed: ['sub', 'colors'] })}>Übernehmen und prüfen</Button>
+          <Button className="mt-4" block loading={busy} onClick={async () => {
+            setBusy(true);
+            const pv = await linkPreview(p.url);
+            setBusy(false);
+            onDraft({ _label: pv?.title ?? '', _source: 'Link', _imageUrl: pv?.image, group: SUB[p.sub || 'tee'].group, sub: p.sub || 'tee', name: (pv?.title && pv.title.length < 70 ? pv.title.replace(/\s*[|·-]\s*[^|·-]*$/, '') : p.name) || '', brand: p.brand, retailer: p.retailer, url: p.url, colors: p.color ? [p.color] : [], source: 'link', unconfirmed: ['sub', 'colors'] });
+          }}>Übernehmen mit Shop-Bild</Button>
+          <p className="t-small mt-2 text-faint">ATELIER versucht, das echte Produktbild aus dem Shop zu laden. Manche Shops (z. B. Zalando) blockieren das, dann im Editor „Bild einfügen“ nutzen.</p>
         </Card>
       )}
       <p className="t-small mt-3 text-faint">Shops blockieren das direkte Auslesen ihrer Seiten im Browser. ATELIER liest darum Marke, Name und Farbe aus dem Link. Für Bild und Preis: Screenshot der Produktseite.</p>

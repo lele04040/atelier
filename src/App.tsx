@@ -18,6 +18,7 @@ import Grooming from './screens/Grooming';
 import Travel from './screens/Travel';
 import Discover from './screens/Discover';
 import Favorites from './screens/Favorites';
+import Photos from './screens/Photos';
 import SettingsScreen, { applyProfileCode } from './screens/Settings';
 import { Calendar, Analytics, Laundry, Outfits, Guide } from './screens/More';
 import { restoreBackup, isEncrypted } from './lib/backup';
@@ -31,7 +32,7 @@ const TABS = [
   { id: 'stylist', de: 'Stylist', I: Sparkles },
   { id: 'profile', de: 'Profil', I: User },
 ];
-const TAB_OF: Record<string, string> = { item: 'wardrobe', fragrance: 'profile', grooming: 'profile', travel: 'profile', discover: 'profile', calendar: 'profile', analytics: 'profile', laundry: 'profile', outfits: 'profile', settings: 'profile', guide: 'profile', favorites: 'profile' };
+const TAB_OF: Record<string, string> = { item: 'wardrobe', fragrance: 'profile', grooming: 'profile', travel: 'profile', discover: 'profile', calendar: 'profile', analytics: 'profile', laundry: 'profile', outfits: 'profile', settings: 'profile', guide: 'profile', favorites: 'profile', photos: 'wardrobe' };
 
 function useTheme(theme: 'system' | 'light' | 'dark') {
   useEffect(() => {
@@ -87,6 +88,7 @@ export default function App() {
     case 'travel': screen = <Travel />; break;
     case 'discover': screen = <Discover />; break;
     case 'favorites': screen = <Favorites />; break;
+    case 'photos': screen = <Photos />; break;
     case 'calendar': screen = <Calendar />; break;
     case 'analytics': screen = <Analytics />; break;
     case 'laundry': screen = <Laundry />; break;

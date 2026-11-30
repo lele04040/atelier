@@ -6,7 +6,7 @@ import { COLORS, colorHex } from '../lib/colors';
 import { CHARACTERS, EFFECTS } from '../engine/fragrance';
 import { ACTIVES } from '../engine/grooming';
 import { Button, Chip, Field, Input, Select, Stars, TextArea, Toggle, cx, toast } from './kit';
-import { ItemImage } from './media';
+import { RealImagePanel } from './RealImagePanel';
 import { prepareImage, cutoutFlood, dominantColors, aHash, loadBitmap, toCanvas } from '../lib/image';
 import { saveImage, db } from '../lib/db';
 import { aiRemoveBackground } from '../scan/engines';
@@ -20,53 +20,9 @@ export function ItemEditor({ value, onChange }: { value: Item; onChange: (i: Ite
   const set = (patch: Partial<Item>) => onChange({ ...it, ...patch, unconfirmed: (it.unconfirmed || []).filter((f) => !Object.keys(patch).includes(f)) });
   const g = it.group;
   const kind = GROUPS.find((x) => x.id === g)?.kind;
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const newPhoto = async (file: File) => {
-    setBusy('Foto wird vorbereitet');
-    try {
-      const p = await prepareImage(file);
-      const imageId = await saveImage(p.original, 'original', p.w, p.h);
-      const thumbId = await saveImage(p.thumb, 'thumb');
-      const cut = await cutoutFlood(p.canvas);
-      const cutoutId = cut?.ok ? await saveImage(cut.blob, 'cutout') : undefined;
-      const cols = await dominantColors(cut?.ok ? cut.blob : p.thumb);
-      onChange({ ...it, imageId, thumbId, cutoutId, hash: await aHash(p.thumb), colors: it.colors.length ? it.colors : cols.slice(0, 2).map((c) => c.id), unconfirmed: [...new Set([...(it.unconfirmed || []), ...(it.colors.length ? [] : ['colors'])])] });
-      if (!cut?.ok) toast('Hintergrund unruhig, Freistellen per KI möglich');
-    } finally { setBusy(null); }
-  };
-  const aiCut = async () => {
-    const src = it.imageId ? await db.images.get(it.imageId) : null;
-    if (!src) return;
-    setBusy('KI-Modell lädt (einmalig ca. 45 MB)');
-    try {
-      const blob = await aiRemoveBackground(src.blob);
-      const c = toCanvas(await loadBitmap(blob), 1200);
-      const { trim, canvasBlob } = await import('../lib/image');
-      const cutoutId = await saveImage(await canvasBlob(trim(c), 'image/png'), 'cutout');
-      onChange({ ...it, cutoutId });
-      toast('Freigestellt');
-    } catch (e) {
-      toast('KI-Freistellen nicht möglich: Netz oder Speicher');
-    } finally { setBusy(null); }
-  };
-
   return (
     <div className="space-y-5">
-      <div className="flex gap-3">
-        <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded-2xl border border-line bg-photo">
-          <ItemImage item={it} className="h-full w-full p-2" />
-        </div>
-        <div className="flex flex-col justify-center gap-2">
-          <label className="press inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[0.82rem]">
-            <Camera size={15} /> {it.imageId ? 'Neues Foto' : 'Foto hinzufügen'}
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && newPhoto(e.target.files[0])} />
-          </label>
-          {it.imageId && <Button size="sm" variant="secondary" icon={<Wand2 size={15} />} onClick={aiCut}>KI-Freistellen</Button>}
-          {it.cutoutId && <button className="t-small text-muted underline" onClick={() => onChange({ ...it, cutoutId: undefined })}>Originalfoto zeigen</button>}
-          {busy && <span className="t-small text-muted loading">{busy}</span>}
-        </div>
-      </div>
+      <RealImagePanel item={it} onChange={onChange} autoSearch={!it.imageId} />
 
       {!!it.unconfirmed?.length && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent-soft p-3">

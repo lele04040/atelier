@@ -21,6 +21,13 @@ Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf �
 | Aus dem Onlineshop | Scan → **Link / Screenshot**. |
 | Schmuck, Uhr | Foto oder manuell, dann Metall, Breite, Wasserfestigkeit ergänzen. |
 
+## 2b. Echte Bilder
+Jedes Teil soll ein echtes Bild haben, damit Looks und Anprobe realistisch aussehen. Im Teil oder unter Profil → **Echte Bilder**:
+- **Foto machen**: eigenes Foto, wird freigestellt.
+- **Automatisch finden** (Parfüm, Deo, Pflege): ATELIER zeigt echte Produktfotos, du tippst dein Produkt an.
+- **Bild einfügen**: im Shop oder bei „Im Web suchen“ das Produktbild lange drücken, „Kopieren“, zurück in ATELIER, „Bild einfügen“.
+- **Shop-Link** beim Scannen: holt Bild und Name, wenn der Shop es erlaubt.
+
 ## 3. Jeden Tag
 **Heute** zeigt Wetter, Look des Tages mit Note x,x/10 und Begründung, Kette sichtbar oder darunter, Uhr oder Armband, Parfüm mit Sprühstössen und das passende Deo. Anlass oben wählen, Teile mit den Pfeilen tauschen, **Getragen** tippen.
 

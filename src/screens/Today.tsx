@@ -111,6 +111,11 @@ export default function Today() {
         </button>
       )}
 
+      {(() => { const own = items.filter((i) => !i.demo && !['sold', 'archived'].includes(i.status)); const n = own.filter((i) => !i.imageId).length; return own.length >= 3 && n > 0 ? (
+        <button onClick={() => go('/photos')} className="press mt-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left">
+          <span className="t-small"><b className="font-medium">{n} ohne echtes Bild.</b> Echte Fotos machen deine Looks realistisch.</span><span className="t-small text-accent">Ergänzen</span>
+        </button>) : null; })()}
+
       <Section title="Anlass">
         <ChipRow>
           {OCCASIONS.map((o) => <Chip key={o.id} active={occasion === o.id} onClick={() => setOccasion(o.id)}>{o.de}</Chip>)}
