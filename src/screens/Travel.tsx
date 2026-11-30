@@ -59,7 +59,7 @@ function NewTrip() {
   };
   return (
     <Page backBtn kicker="Neue Reise" title="Wohin geht's?">
-      <div className="flex gap-2"><Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} placeholder="Stadt, z. B. Fortaleza" /><Button onClick={search} icon={<Search size={15} />}>Suchen</Button></div>
+      <div className="flex gap-2"><Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} placeholder="Stadt, z. B. Lissabon" /><Button onClick={search} icon={<Search size={15} />}>Suchen</Button></div>
       {results.length > 0 && !place && <div className="card mt-3 divide-y divide-line p-0">{results.map((r) => <button key={r.id} onClick={() => { setPlace(r); setResults([]); }} className="press flex w-full items-center gap-3 px-4 py-3 text-left"><MapPin size={16} className="text-muted" /><span>{r.name}<span className="t-small text-muted"> · {[r.admin, r.country].filter(Boolean).join(', ')}</span></span></button>)}</div>}
       {place && <Card className="mt-3 flex items-center justify-between"><span><b className="font-medium">{place.name}</b> <span className="t-small text-muted">{place.country}</span></span><button className="t-small underline" onClick={() => setPlace(null)}>ändern</button></Card>}
       <div className="mt-5 grid grid-cols-2 gap-3"><Field label="Hinflug"><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></Field><Field label="Rückflug"><Input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} /></Field></div>

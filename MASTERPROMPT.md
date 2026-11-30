@@ -123,7 +123,7 @@ Intensität aus Konzentration (EdC 1, EdT 2, EdP 3, Parfum 3,5, Extrait 4), übe
 | iPhone-Speicher | Home-Bildschirm-Apps sind von Safaris 7-Tage-Löschung ausgenommen und haben eigenen Speicher. `navigator.storage.persist()` wird heuristisch gewährt. Darum: App zuerst zum Home-Bildschirm, dann Daten erfassen, regelmässig Backup | webkit.org/blog/14403/updates-to-storage-policy |
 | GitHub Pages | Bei GitHub Free nur für öffentliche Repos. Daten liegen nie im Repo | docs.github.com/en/pages |
 | The Ordinary | Vitamin C und Niacinamid nicht in derselben Routine, abwechseln (Niacinamid morgens, Vitamin C abends als ihr Beispiel). Weitere Konflikte nach Herstellerhinweis | theordinary.com/en-ch/blog/mastering-skincare-routine-guide.html |
-| Flüssigkeiten | Zürich: seit 26.06.2026 bis 2 l an den neuen CT-Scannern im Hauptgebäude, Transfer und andere Kontrollen weiter 100 ml. Basel-Mulhouse unbestätigt, darum 100 ml als sichere Regel | bazl.admin.ch/en/liquids |
+| Flüssigkeiten | Zürich: seit 26.06.2026 bis 2 l an den neuen CT-Scannern im Hauptgebäude, Transfer und andere Kontrollen weiter 100 ml. Andere Flughäfen unbestätigt, darum 100 ml als sichere Regel | bazl.admin.ch/en/liquids |
 
 **Skills:** `apple-design` (Reaktion beim Drücken, Federbewegungen ohne Überschwingen, durchscheinende Navigation, Textgrössen-Tracking, reduzierte Bewegung), `replica-design` (Farbrollen statt Hex, Tokens, Kontrast AA geprüft, offene Icons und Schriften, eigene Texte), `dataviz` (Statistik: eine Farbe pro Bedeutung, direkte Beschriftung).
 
@@ -143,7 +143,7 @@ Intensität aus Konzentration (EdC 1, EdT 2, EdP 3, Parfum 3,5, Extrait 4), übe
 
 - **Phase 1 Fundament:** Design-System, PWA, Navigation, Datenbank, alle Kategorien, Fotos, Detailseiten, Backup und Import, Sperre. Abnahme: auf dem iPhone installierbar, Teil anlegen, Foto, Neustart, Daten noch da, Backup zurückspielen.
 - **Phase 2 Scanner:** Kamera, Barcode, QR, OCR, Freistellen, Farben, Stapel, Duplikate, Namenssuche, Link und Screenshot. Abnahme: Pflegeprodukt per Barcode, Parfüm per Name, Shirt per Foto mit Farbe.
-- **Phase 3 Stil-Intelligenz:** Generator, Farben, Profil, Wetter, Schmuck, Duft, Deo, Collagen, Feedback, Look des Tages, Look-Check, Chat, dazu Reisen und Entdecken (Wunsch des Erstellers). Abnahme: Look des Tages mit Note und Begründung, kein erfundenes Teil, Reise nach Fortaleza packt Sommerkleidung.
+- **Phase 3 Stil-Intelligenz:** Generator, Farben, Profil, Wetter, Schmuck, Duft, Deo, Collagen, Feedback, Look des Tages, Look-Check, Chat, dazu Reisen und Entdecken (Wunsch des Erstellers). Abnahme: Look des Tages mit Note und Begründung, kein erfundenes Teil, eine Reise in die Hitze packt Sommerkleidung.
 - **Phase 4 Lifestyle:** Kalender, Statistik, Wäsche, Wunschliste und Budget ausbauen, Push-Erinnerungen (iOS 16.4+ nur als Home-Bildschirm-App).
 - **Phase 5 KI:** Ollama auf dem PC, optionaler eigener API-Schlüssel, bessere Erkennung, Stil-Evolution, Monatsbericht, virtuelle Anprobe als Simulation.
 

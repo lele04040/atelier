@@ -1,7 +1,7 @@
 {
   "name": "atelier",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "ATELIER – The Art of Personal Style. Private, local-first PWA for wardrobe, outfits, fragrance and grooming.",
   "scripts": {
@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
+    "@types/three": "^0.187.0",
     "barcode-detector": "^3.2.5",
     "dexie": "^4.4.0",
     "dexie-react-hooks": "^4.4.0",
@@ -21,7 +22,8 @@
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

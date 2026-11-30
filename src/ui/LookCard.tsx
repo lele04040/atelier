@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, Check, Droplets, Sparkles, Heart, MessageCircle, ChevronDown, Shirt } from 'lucide-react';
+import { ArrowLeftRight, Check, Droplets, Sparkles, Heart, MessageCircle, ChevronDown, Shirt, PersonStanding } from 'lucide-react';
 import type { Item, Slot } from '../lib/types';
 import { SUB } from '../lib/taxonomy';
 import { colorName } from '../lib/colors';
@@ -11,6 +11,7 @@ import { Badge, Button, Chip, Meter, ScoreBadge, Sheet, cx, toast } from './kit'
 import { Collage, ItemImage, type LayoutId } from './media';
 import { lookCheckPrompt, copyAndOpen } from '../engine/claude';
 import { usePrefs } from '../lib/settings';
+import { go } from '../lib/router';
 
 export function LookCard({ look, items, ctx, onChange, subtitle, compact, layout = 'grid' }: {
   look: Look; items: Item[]; ctx: EngineCtx; onChange?: (l: Look) => void; subtitle?: string; compact?: boolean; layout?: LayoutId;
@@ -129,6 +130,7 @@ export function LookCard({ look, items, ctx, onChange, subtitle, compact, layout
           <div className="flex flex-wrap gap-2 border-t border-line p-4">
             <Button size="sm" icon={<Shirt size={15} />} onClick={worn}>Getragen</Button>
             <Button size="sm" variant="secondary" icon={<Heart size={15} />} onClick={save}>Lieblingslook</Button>
+            <Button size="sm" variant="secondary" icon={<PersonStanding size={15} />} onClick={() => go(`/tryon?ids=${Object.values(look.slots).filter(Boolean).join(',')}`)}>Anprobieren</Button>
             <Button size="sm" variant="secondary" onClick={() => setFb(true)}>Feedback</Button>
             <Button size="sm" variant="ghost" icon={<MessageCircle size={15} />} onClick={askClaude}>Claude fragen</Button>
           </div>

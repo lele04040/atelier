@@ -2,6 +2,7 @@
 
 - Alle Daten und Fotos liegen nur in der IndexedDB des Geräts. Kein Server, kein Konto, kein Tracking, keine Werbung.
 - Die Webseite (GitHub Pages) enthält nur den App-Code, keine persönlichen Daten. `noindex` und `robots.txt` halten Suchmaschinen fern.
+- Anprobe: 3D-Figur-Einstellungen und das Anprobe-Foto bleiben lokal wie alle anderen Daten.
 - Fotos werden beim Import neu kodiert: EXIF und GPS werden entfernt.
 - Externe Abrufe nur bei Nutzung: Open-Meteo (Koordinaten des gewählten Orts), Open Beauty Facts (Barcode oder Suchbegriff), jsDelivr/Hugging Face (Programmdateien für OCR/KI). Keine persönlichen Daten.
 - Claude-Brücke: Text wird nur in die Zwischenablage kopiert, gesendet wird nur, was der Nutzer selbst in Claude einfügt.

@@ -7,7 +7,7 @@
 - Fixierte Teile bleiben, Einzeltausch ändert nur den Slot, Bewertung 0 bis 100 auch ohne Wetter, All Black
 - Duft: frisch bei Hitze, warm bei Kälte, Büro höchstens 2 Stösse, Gym ohne Parfüm; Deo-Verträglichkeit
 - Routinen: SPF nur morgens und zuletzt, Retinol und Säure getrennte Abende, Vitamin C und Niacinamid getrennt
-- Reise nach Fortaleza ohne Mantel mit 100-ml-Hinweis; Assistent nennt nur eigene Parfüms; „Air Force mit schwarzer Anzugshose“
+- Reise in die Hitze ohne Mantel mit 100-ml-Hinweis; Assistent nennt nur eigene Parfüms; „Air Force mit schwarzer Anzugshose“
 - Parser für Etikett und Shop-Link; Lücken nur für Nichtvorhandenes
 - Backup verschlüsselt hin und zurück inkl. Bild, falsches Passwort, Zusammenführen ohne Duplikate, fremde Datei abgelehnt
 

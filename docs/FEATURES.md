@@ -14,6 +14,8 @@
 | Entdecken: Lücken, Stile, Shops, Wunschliste, Budget | fertig |
 | Kalender, Statistik, Wäsche, Outfit Studio mit PNG | fertig (Basis) |
 | Favoriten: Looks, Kombis, Teile | fertig |
+| Anprobe: 3D-Figur und Foto-Anprobe | fertig (Simulation) |
+| Eigener Blender-Avatar (GLB), realistische KI-Anprobe | Roadmap |
 | Backup, Wiederherstellen, CSV, Sperre, Demo, Startprofil | fertig |
 | Englisch | teilweise |
 | Push-Erinnerungen, Monatsbericht, Ollama, virtuelle Anprobe | Roadmap |

@@ -72,7 +72,7 @@ function Places() {
   return (
     <>
       <Section title="Ort suchen">
-        <div className="flex gap-2"><Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={async (e) => { if (e.key === 'Enter') { setBusy(true); try { setRes(await geocode(q)); } catch { toast('Braucht Internet'); } setBusy(false); } }} placeholder="z. B. Basel" /><Button onClick={async () => { setBusy(true); try { setRes(await geocode(q)); } catch { toast('Braucht Internet'); } setBusy(false); }}>Suchen</Button></div>
+        <div className="flex gap-2"><Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={async (e) => { if (e.key === 'Enter') { setBusy(true); try { setRes(await geocode(q)); } catch { toast('Braucht Internet'); } setBusy(false); } }} placeholder="z. B. Zürich" /><Button onClick={async () => { setBusy(true); try { setRes(await geocode(q)); } catch { toast('Braucht Internet'); } setBusy(false); }}>Suchen</Button></div>
         {busy && <div className="mt-3"><Spinner /></div>}
         {res.length > 0 && <div className="card mt-3 divide-y divide-line p-0">{res.map((r) => (
           <div key={r.id} className="flex items-center gap-2 px-4 py-2.5"><MapPin size={15} className="text-muted" /><span className="flex-1">{r.name} <span className="t-small text-muted">{[r.admin, r.country].filter(Boolean).join(', ')}</span></span><Button size="sm" onClick={() => add(r, true)}>Zuhause</Button><Button size="sm" variant="secondary" onClick={() => add(r, false)}>Merken</Button></div>
@@ -214,7 +214,7 @@ function Data() {
       </Section>
       <Section title="Über ATELIER">
         <Card className="t-small space-y-1 text-muted">
-          <p>Version 0.2 · Phase 1 bis 3, Favoriten · Privat, lokal, ohne Konto.</p>
+          <p>Version 0.3 · Phase 1 bis 3, Favoriten, Anprobe · Privat, lokal, ohne Konto.</p>
           <p>Offene Bausteine: React, Dexie, Tailwind CSS, Lucide (ISC), barcode-detector/zxing-wasm (MIT), Tesseract.js (Apache-2.0), fflate (MIT), Schriften Jost und Cormorant Garamond (OFL).</p>
           <p>Daten: Open-Meteo (CC BY 4.0), Open Beauty Facts (ODbL). Parfüm- und Pflegekatalog aus Allgemeinwissen, bitte prüfen.</p>
         </Card>

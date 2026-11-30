@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Sun as SunI, Shirt, ScanLine, Sparkles, User, Fingerprint, Delete } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Sun as SunI, Shirt, ScanLine, Sparkles, User, Fingerprint, Delete, PersonStanding } from 'lucide-react';
 import { useRoute, go } from './lib/router';
 import { usePrefs, useSettingRaw } from './lib/settings';
 import { setLang, t } from './lib/i18n';
@@ -21,11 +21,13 @@ import Favorites from './screens/Favorites';
 import SettingsScreen, { applyProfileCode } from './screens/Settings';
 import { Calendar, Analytics, Laundry, Outfits, Guide } from './screens/More';
 import { restoreBackup, isEncrypted } from './lib/backup';
+const TryOn = lazy(() => import('./screens/TryOn'));
 
 const TABS = [
   { id: 'today', de: 'Heute', I: SunI },
   { id: 'wardrobe', de: 'Garderobe', I: Shirt },
   { id: 'scan', de: 'Scan', I: ScanLine },
+  { id: 'tryon', de: 'Anprobe', I: PersonStanding },
   { id: 'stylist', de: 'Stylist', I: Sparkles },
   { id: 'profile', de: 'Profil', I: User },
 ];
@@ -91,6 +93,7 @@ export default function App() {
     case 'outfits': screen = <Outfits />; break;
     case 'settings': screen = <SettingsScreen />; break;
     case 'guide': screen = <Guide />; break;
+    case 'tryon': screen = <Suspense fallback={<div className="grid min-h-[60dvh] place-items-center t-small text-muted">3D wird geladen</div>}><TryOn /></Suspense>; break;
     default: screen = <Today />;
   }
   return (

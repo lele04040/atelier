@@ -174,7 +174,7 @@ describe('Grooming routines', () => {
 });
 
 describe('Travel', () => {
-  it('packs light for Fortaleza and plans every day', () => {
+  it('packs light for a hot destination and plans every day', () => {
     const days = Array.from({ length: 7 }, (_, i) => ({ date: `2027-03-0${i + 1}`, tMax: 31, tMin: 25, feelsMax: 35, feelsMin: 28, precip: 3, precipProb: 45, wind: 18, humidity: 80, uv: 11, code: 2 }));
     const p = planTrip({ days, start: '2027-03-01', end: '2027-03-07', activities: ['beach', 'restaurant', 'date'], luggage: 'carry_on', laundry: false }, { items, profile, learned: DEFAULT_LEARNED, seed: 3 });
     expect(p.days).toHaveLength(7);

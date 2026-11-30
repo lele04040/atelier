@@ -6,7 +6,7 @@
 3. ATELIER ab jetzt **nur vom Home-Bildschirm** öffnen. iOS speichert Safari-Tab und App getrennt.
 4. **Loslegen** tippen. Dein Stil ist schon eingestellt (Modern Old Money, Quiet Luxury, Silber, Kreuzkette, links Uhr oder Armband).
 5. Auf „Heute“ einmal **Standort verwenden** tippen, dann kommt das Wetter automatisch.
-6. Optional: Startprofil-Code (Grösse, Handgelenk, Basel) über „Startprofil-Code“ einfügen, PIN und Face ID unter Profil → Einstellungen → Sperre.
+6. Optional: Startprofil-Code (Grösse, Handgelenk, Wohnort) über „Startprofil-Code“ einfügen, PIN und Face ID unter Profil → Einstellungen → Sperre.
 
 Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf „Installieren“. Daten sind pro Gerät getrennt, Übertragung per Sicherung.
 
@@ -33,7 +33,10 @@ Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf �
 ## 5. Reisen
 Profil → Reisen → Neue Reise. Ort suchen, Daten, Aktivitäten, Gepäck. ATELIER holt das Wetter und packt aus deiner Garderobe, mit Tages-Outfits, Duft, Deo und Pflege in Reisegrösse.
 
-## 6. Favoriten
+## 6. Anprobe
+Tab **Anprobe**: Deine 3D-Figur trägt den Look des Tages, einen Lieblingslook oder Teile, die du antippst. Mit dem Finger drehen, zoomen, unter dem Regler-Symbol Grösse, Statur und Hautton einstellen. **Auf meinem Foto**: Ganzkörperfoto wählen, deine freigestellten Kleiderfotos darüber schieben. Beides ist eine Simulation für Farben und Kombination, keine echte Passform.
+
+## 6b. Favoriten
 Herz auf jedem Teil in der Garderobe, **Lieblingslook** auf jedem Look, und unter Profil → Favoriten eigene **Lieblingskombis** (z. B. schwarze Anzugshose + weisse Sneakers). Kombis bevorzugt ATELIER in deinen Vorschlägen und erstellt auf Tipp einen Look daraus.
 
 ## 7. Neue Ideen
