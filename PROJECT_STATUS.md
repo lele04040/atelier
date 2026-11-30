@@ -3,9 +3,10 @@
 **Stand 30.11.2026 · Version 0.2 · Phase 1 bis 3 umgesetzt, Favoriten dazu**
 
 ## JETZT DRAN
-1. Ersteller: Repo `atelier` auf GitHub anlegen, Code pushen lassen, Pages aktivieren (siehe README).
-2. Ersteller: App auf dem iPhone installieren, Startprofil-Code einfügen, erste 15 Teile scannen, Feedback geben.
-3. Claude: Feedback einarbeiten, dann Phase 4 (Push-Erinnerungen, Monatsbericht, Wäsche-Automatik).
+1. Ersteller: https://lele04040.github.io/atelier/ in Safari öffnen, zum Home-Bildschirm hinzufügen, „Loslegen“, Standort freigeben, erste 15 Teile scannen, Feedback geben.
+2. Claude: Feedback einarbeiten, dann Phase 4 (Push-Erinnerungen, Monatsbericht, Wäsche-Automatik).
+
+**Live:** https://lele04040.github.io/atelier/ (GitHub Pages, Deploy per Actions bei jedem Push auf `main`, live geprüft am 30.11.2026).
 
 ## Fertig
 - [x] Masterprompt 2 mit Recherche und Skills
