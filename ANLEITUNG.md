@@ -1,0 +1,41 @@
+# ATELIER · Anleitung
+
+## 1. Installieren (iPhone)
+1. Den ATELIER-Link in **Safari** öffnen.
+2. Unten auf **Teilen** tippen → **Zum Home-Bildschirm** → **Hinzufügen**.
+3. ATELIER ab jetzt **nur vom Home-Bildschirm** öffnen. iOS speichert Safari-Tab und App getrennt.
+4. Im Willkommensbildschirm **Startprofil-Code einfügen** (aus dem Chat kopieren). Damit sind Stil, Farben, Schmuckregeln und Basel gesetzt.
+5. Optional: Profil → Einstellungen → Sperre: PIN und Face ID.
+
+Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf „Installieren“. Daten sind pro Gerät getrennt, Übertragung per Sicherung.
+
+## 2. Teile erfassen
+| Was | Wie |
+|---|---|
+| Kleidung, Schuhe | Scan → **Foto**. Flach auf hellen Grund legen. ATELIER stellt frei und erkennt die Farbe. |
+| Viele Teile | Scan → **Mehrere Fotos**, Kategorie antippen, **Alle speichern**. |
+| Parfüm | Scan → **Namen suchen**, z. B. „Bleu de Chanel“. Noten und Familie kommen aus dem Katalog. |
+| Deo, Pflege, Haare | Scan → **Barcode** oder Namen suchen, z. B. „The Ordinary Niacinamide“. |
+| Etikett, Flakon | Scan → **Etikett lesen** (Marke, ml, Wirkstoffe, Material). |
+| Aus dem Onlineshop | Scan → **Link / Screenshot**. |
+| Schmuck, Uhr | Foto oder manuell, dann Metall, Breite, Wasserfestigkeit ergänzen. |
+
+## 3. Jeden Tag
+**Heute** zeigt Wetter, Look des Tages mit Note x,x/10 und Begründung, Kette sichtbar oder darunter, Uhr oder Armband, Parfüm mit Sprühstössen und das passende Deo. Anlass oben wählen, Teile mit den Pfeilen tauschen, **Getragen** tippen.
+
+## 4. Stylist
+- **Looks:** Anlass, Stil, Wetter (auch „Brasilien“ oder „Regen“), Richtung, Teile fixieren.
+- **Fragen:** z. B. „Was soll ich für ein Date anziehen?“ oder „Welches Deo passt zu diesem Parfüm?“.
+- **Look-Check:** Spiegelfoto, getragene Teile wählen, Note bekommen. **Mit Foto in Claude prüfen** kopiert einen fertigen Text. In der Claude-App einfügen und das Foto anhängen.
+- **Woche:** 7 Looks mit Wetter, in den Kalender übernehmen.
+
+## 5. Reisen
+Profil → Reisen → Neue Reise. Ort suchen, Daten, Aktivitäten, Gepäck. ATELIER holt das Wetter und packt aus deiner Garderobe, mit Tages-Outfits, Duft, Deo und Pflege in Reisegrösse.
+
+## 6. Neue Ideen
+Profil → Entdecken: welches fehlende Teil die meisten neuen Looks bringt, neue Stilrichtungen mit Pinterest und Instagram, Suchlinks zu Shops, Wunschliste, Budget.
+
+## 7. Sicherung und neues Handy
+- **Sichern:** Profil → Einstellungen → Sicherung → Passwort → **Verschlüsselt sichern** → „In Dateien sichern“ → iCloud Drive.
+- **Neues Handy:** Link öffnen → zum Home-Bildschirm → ATELIER öffnen → **Sicherung wiederherstellen** → Datei aus iCloud Drive → Passwort.
+- ATELIER erinnert nach 14 Tagen an eine neue Sicherung.
