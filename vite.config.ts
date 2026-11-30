@@ -34,7 +34,14 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: null,
+        globIgnores: ['**/mediapipe/**', '**/models/**'],
         runtimeCaching: [
+          {
+            // pose detection (self-hosted MediaPipe wasm + model), cached after first use
+            urlPattern: ({ url }) => url.pathname.includes('/mediapipe/') || url.pathname.endsWith('.task'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'atelier-pose', expiration: { maxEntries: 6 } },
+          },
           {
             // OCR engine, language data and optional AI models: cached after first use
             urlPattern: ({ url }) => ['cdn.jsdelivr.net', 'huggingface.co', 'tessdata.projectnaptha.com'].includes(url.hostname),

@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Camera, Download, SlidersHorizontal, RotateCw, ImagePlus, Eye, EyeOff, ArrowUp } from 'lucide-react';
+import { Camera, Download, SlidersHorizontal, RotateCw, ImagePlus, Eye, EyeOff, ArrowUp, Activity, Square } from 'lucide-react';
 import { useEngineBase } from '../lib/hooks';
 import { useSetting } from '../lib/settings';
 import { db, today, setSetting, saveImage } from '../lib/db';
 import type { Item, Slot } from '../lib/types';
 import { SUB } from '../lib/taxonomy';
 import { generate, evaluate, seedFrom, grade, SLOT_LABEL, type Look } from '../engine/outfit';
-import { buildFigure, disposeGroup, SKINS, DEFAULT_AVATAR, type AvatarParams, type Build } from '../three/figure';
+import { buildFigure, disposeGroup, applyPose, resetPose, SKINS, DEFAULT_AVATAR, type AvatarParams, type Build, type Rig } from '../three/figure';
 import { prepareImage } from '../lib/image';
 import { deliverFile } from '../lib/backup';
 import { Button, Chip, ChipRow, Empty, Field, Page, Section, Segmented, Sheet, cx } from '../ui/kit';
@@ -129,6 +129,67 @@ function Stage3D({ avatar, slots, items, necklaceVisible }: { avatar: AvatarPara
   const three = useRef<{ renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; figure?: THREE.Group } | null>(null);
   const [view, setView] = useState<'full' | 'upper' | 'feet'>('full');
   const [failed, setFailed] = useState(false);
+  const [tracking, setTracking] = useState<'off' | 'loading' | 'on' | 'error'>('off');
+  const [trackMsg, setTrackMsg] = useState('');
+  const video = useRef<HTMLVideoElement>(null);
+  const trk = useRef<{ stream?: MediaStream; lm?: any; raf?: number; last: number; on: boolean; seen: number }>({ last: 0, on: false, seen: 0 });
+
+  const stopTracking = () => {
+    const k = trk.current;
+    k.on = false;
+    if (k.raf) cancelAnimationFrame(k.raf);
+    k.stream?.getTracks().forEach((x) => x.stop());
+    try { k.lm?.close(); } catch { /* ignore */ }
+    k.stream = undefined; k.lm = undefined;
+    const f = three.current?.figure;
+    if (f) { f.scale.x = 1; f.rotation.y = 0; resetPose(f.userData.rig as Rig); }
+    setTracking('off');
+  };
+  const startTracking = async () => {
+    const t = three.current;
+    if (!t) return;
+    setTracking('loading'); setTrackMsg('Bewegungserkennung lädt, beim ersten Mal ca. 20 MB');
+    try {
+      const vision: any = await import('@mediapipe/tasks-vision');
+      setTrackMsg('Erkennung wird vorbereitet');
+      const fileset = await vision.FilesetResolver.forVisionTasks(new URL('mediapipe', document.baseURI).href);
+      const opts = (delegate: 'GPU' | 'CPU') => ({ baseOptions: { modelAssetPath: new URL('models/pose_landmarker_lite.task', document.baseURI).href, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+      const within = <T,>(pr: Promise<T>, ms: number) => Promise.race([pr, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+      let lm: any;
+      try { lm = await within(vision.PoseLandmarker.createFromOptions(fileset, opts('GPU')), 20000); } catch { setTrackMsg('Erkennung startet ohne Grafikchip'); lm = await vision.PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+      setTrackMsg('Kamera startet');
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      const v = video.current!;
+      v.srcObject = stream; await v.play();
+      Object.assign(trk.current, { stream, lm, on: true, seen: 0 });
+      t.controls.autoRotate = false;
+      t.camera.position.set(0, (avatar.heightCm / 100) * 0.6, 4.2); t.controls.target.set(0, (avatar.heightCm / 100) * 0.52, 0);
+      setTracking('on'); setTrackMsg('Stell dich 2 bis 3 Meter vor das Handy, ganzer Körper im Bild.');
+      const loop = () => {
+        const k = trk.current;
+        if (!k.on) return;
+        k.raf = requestAnimationFrame(loop);
+        const now = performance.now();
+        if (now - k.last < 33 || v.readyState < 2) return;
+        k.last = now;
+        const res = k.lm.detectForVideo(v, now);
+        const wl = res?.worldLandmarks?.[0];
+        const f = three.current?.figure;
+        if (wl && f) {
+          f.scale.x = -1; // mirror: your left stays on the left
+          const yaw = applyPose(f.userData.rig as Rig, wl);
+          f.rotation.y += (-yaw - f.rotation.y) * 0.3;
+          if (!k.seen++) setTrackMsg('Erkannt. Beweg dich, die Figur macht mit.');
+        }
+      };
+      loop();
+    } catch (e: any) {
+      stopTracking();
+      setTracking('error');
+      setTrackMsg(e?.name === 'NotAllowedError' ? 'Kamera nicht erlaubt. In den iPhone-Einstellungen freigeben.' : 'Bewegungserkennung nicht möglich auf diesem Gerät.');
+    }
+  };
+  useEffect(() => () => stopTracking(), []);
 
   useEffect(() => {
     const el = host.current!;
@@ -181,6 +242,7 @@ function Stage3D({ avatar, slots, items, necklaceVisible }: { avatar: AvatarPara
     if (!t) return;
     if (t.figure) { t.scene.remove(t.figure); disposeGroup(t.figure); }
     t.figure = buildFigure(avatar, { slots, necklaceVisible }, items);
+    if (trk.current.on) t.figure.scale.x = -1;
     t.scene.add(t.figure);
   }, [JSON.stringify(slots), avatar.heightCm, avatar.build, avatar.skin, necklaceVisible, items]);
 
@@ -206,6 +268,13 @@ function Stage3D({ avatar, slots, items, necklaceVisible }: { avatar: AvatarPara
     <div>
       <div ref={host} className="relative aspect-[3/4] w-full overflow-hidden rounded-[24px] border border-line" style={{ background: 'radial-gradient(ellipse at 50% 35%, #fbf9f5 0%, #ebe6dd 70%, #e2ddd3 100%)' }}>
         <div className="pointer-events-none absolute left-4 top-3 z-10 wordmark text-[0.6rem] text-[#8d887f]">Atelier · Anprobe</div>
+        <video ref={video} playsInline muted className={cx('absolute bottom-3 right-3 z-10 w-[26%] rounded-xl border border-white/70 object-cover shadow-lg', tracking === 'on' ? 'block' : 'hidden')} style={{ transform: 'scaleX(-1)', aspectRatio: '3 / 4' }} />
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        {tracking === 'on' || tracking === 'loading'
+          ? <Button size="sm" variant="secondary" icon={<Square size={14} />} onClick={stopTracking}>Stopp</Button>
+          : <Button size="sm" icon={<Activity size={15} />} onClick={startTracking}>Mitbewegen</Button>}
+        {trackMsg && <span className={cx('t-small', tracking === 'error' ? 'text-warn' : 'text-muted', tracking === 'loading' && 'loading')}>{trackMsg}</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Chip active={view === 'full'} onClick={() => setView('full')}>Ganz</Chip>
@@ -214,7 +283,7 @@ function Stage3D({ avatar, slots, items, necklaceVisible }: { avatar: AvatarPara
         <button onClick={() => { if (three.current) three.current.controls.autoRotate = !three.current.controls.autoRotate; }} className="press grid h-9 w-9 place-items-center rounded-full border border-line" aria-label="Drehen"><RotateCw size={15} /></button>
         <button onClick={snapshot} className="press grid h-9 w-9 place-items-center rounded-full border border-line" aria-label="Als Bild speichern"><Download size={15} /></button>
       </div>
-      <p className="t-small mt-2 text-muted">Mit dem Finger drehen, mit zwei Fingern zoomen.</p>
+      <p className="t-small mt-2 text-muted">Mit dem Finger drehen, mit zwei Fingern zoomen. „Mitbewegen“ erkennt deine Haltung über die Frontkamera. Das Kamerabild bleibt auf dem Handy und wird nicht gespeichert.</p>
     </div>
   );
 }

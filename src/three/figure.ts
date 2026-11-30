@@ -57,6 +57,63 @@ function seg(a: THREE.Vector3, b: THREE.Vector3, r1: number, r2: number, mat: TH
   return g;
 }
 
+// ---------- rig: limbs follow joints (for live movement) ----------
+export type Side = 'l' | 'r';
+export type JName = `${Side}${'Shoulder' | 'Elbow' | 'Wrist' | 'Hand' | 'Hip' | 'Knee' | 'Ankle'}`;
+interface BoneRec { a: JName; b: JName; ta: number; tb: number; cyl: THREE.Mesh; sa?: THREE.Mesh; sb?: THREE.Mesh }
+interface AttachRec { j: JName; obj: THREE.Object3D; off: THREE.Vector3 }
+interface WristRec { side: Side; obj: THREE.Object3D }
+export interface Rig {
+  joints: Record<JName, THREE.Vector3>;
+  rest: Record<JName, THREE.Vector3>;
+  bones: BoneRec[];
+  attachments: AttachRec[];
+  wrists: WristRec[];
+  dirs: Record<string, THREE.Vector3>;
+  update: () => void;
+}
+const UP = new THREE.Vector3(0, 1, 0);
+
+function makeRig(rest: Record<JName, THREE.Vector3>): Rig {
+  const joints = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, v.clone()])) as Record<JName, THREE.Vector3>;
+  const rig: Rig = {
+    joints, rest, bones: [], attachments: [], wrists: [], dirs: {},
+    update() {
+      const A = new THREE.Vector3(), B = new THREE.Vector3(), d = new THREE.Vector3();
+      for (const bn of rig.bones) {
+        A.copy(joints[bn.a]).lerp(joints[bn.b], bn.ta);
+        B.copy(joints[bn.a]).lerp(joints[bn.b], bn.tb);
+        d.copy(B).sub(A);
+        const len = Math.max(0.001, d.length());
+        bn.cyl.position.copy(A).addScaledVector(d, 0.5);
+        bn.cyl.quaternion.setFromUnitVectors(UP, d.normalize());
+        bn.cyl.scale.set(1, len, 1);
+        bn.sa?.position.copy(A);
+        bn.sb?.position.copy(B);
+      }
+      for (const at of rig.attachments) at.obj.position.copy(joints[at.j]).add(at.off);
+      for (const w of rig.wrists) {
+        const el = joints[`${w.side}Elbow`], wr = joints[`${w.side}Wrist`];
+        w.obj.position.copy(wr).lerp(el, 0.08);
+        w.obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), wr.clone().sub(el).normalize());
+      }
+    },
+  };
+  return rig;
+}
+
+/** Tube that follows two joints (ta/tb pick a portion of the bone, e.g. short sleeves). */
+function bone(rig: Rig, a: JName, b: JName, r1: number, r2: number, mat: THREE.Material, caps: 'none' | 'start' | 'both' = 'both', ta = 0, tb = 1) {
+  const g = new THREE.Group();
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, 1, 28, 1, caps === 'none'), mat);
+  g.add(cyl);
+  const rec: BoneRec = { a, b, ta, tb, cyl };
+  if (caps !== 'none') { rec.sa = new THREE.Mesh(new THREE.SphereGeometry(r1, 24, 16), mat); g.add(rec.sa); }
+  if (caps === 'both') { rec.sb = new THREE.Mesh(new THREE.SphereGeometry(r2, 24, 16), mat); g.add(rec.sb); }
+  rig.bones.push(rec);
+  return g;
+}
+
 /** Torso radius along the height (front/back flattened later by depth). */
 function torsoR(b: Body, y: number) {
   const pts: [number, number][] = [
@@ -129,9 +186,20 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
   const skin = new THREE.MeshPhysicalMaterial({ color: skinHex, roughness: p.skin === 'mannequin' ? 0.55 : 0.7, sheen: 0.25, clearcoat: p.skin === 'mannequin' ? 0.15 : 0 });
   const add = (o: THREE.Object3D, name: string) => { o.name = name; o.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } }); root.add(o); return o; };
 
-  const L = { shoulder: V(b.sx, b.ys - 0.03 * b.s), elbow: V(b.sx + 0.025 * b.s, b.elbowY), wrist: V(b.sx + 0.04 * b.s, b.wristY), hand: V(b.sx + 0.045 * b.s, b.wristY - 0.1 * b.s) };
-  const mirror = (v: THREE.Vector3) => V(-v.x, v.y, v.z);
-  const legTop = (x: number) => V(x, b.crotch + 0.06 * b.s), legKnee = (x: number) => V(x * 1.02, b.knee), legAnkle = (x: number) => V(x * 1.04, b.ankle + 0.03 * b.s);
+  const rest = {} as Record<JName, THREE.Vector3>;
+  for (const side of ['l', 'r'] as Side[]) {
+    const m = side === 'l' ? 1 : -1;
+    rest[`${side}Shoulder`] = V(m * b.sx, b.ys - 0.03 * b.s);
+    rest[`${side}Elbow`] = V(m * (b.sx + 0.025 * b.s), b.elbowY);
+    rest[`${side}Wrist`] = V(m * (b.sx + 0.04 * b.s), b.wristY);
+    rest[`${side}Hand`] = V(m * (b.sx + 0.045 * b.s), b.wristY - 0.1 * b.s);
+    rest[`${side}Hip`] = V(m * b.hipX, b.crotch + 0.06 * b.s);
+    rest[`${side}Knee`] = V(m * b.hipX * 1.02, b.knee);
+    rest[`${side}Ankle`] = V(m * b.hipX * 1.04, b.ankle + 0.03 * b.s);
+  }
+  const rig = makeRig(rest);
+  root.userData.rig = rig;
+  const attachFoot = (side: Side, obj: THREE.Object3D) => { rig.attachments.push({ j: `${side}Ankle`, obj, off: obj.position.clone().sub(rest[`${side}Ankle`]) }); return obj; };
 
   // body
   const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), skin);
@@ -140,30 +208,27 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
   add(head, 'body.head');
   add(seg(V(0, b.ys), V(0, b.neckTop), b.neckR * 1.1, b.neckR, skin, 'none'), 'body.neck');
   add(torsoShell(b, 0, b.crotch - 0.03, b.ys + 0.06 * b.s, skin, { closeBottom: true }), 'body.torso');
-  for (const side of [1, -1]) {
-    const f = (v: THREE.Vector3) => (side > 0 ? v : mirror(v));
-    add(seg(f(L.shoulder), f(L.elbow), b.armR, b.foreR * 1.05, skin), `body.upperarm${side}`);
-    add(seg(f(L.elbow), f(L.wrist), b.foreR, b.wristR, skin), `body.forearm${side}`);
-    const hand = seg(f(L.wrist), f(L.hand), b.wristR * 1.15, b.wristR * 0.9, skin);
-    hand.scale.z = 0.55;
-    add(hand, `body.hand${side}`);
-    add(seg(legTop(side * b.hipX), legKnee(side * b.hipX), b.thighR, b.kneeR, skin), `body.thigh${side}`);
-    add(seg(legKnee(side * b.hipX), legAnkle(side * b.hipX), b.calfR, b.ankleR, skin), `body.calf${side}`);
-    add(capsuleFoot(b, side * b.hipX * 1.04, skin, 0.2, 0.05, 0.04), `body.foot${side}`);
+  for (const side of ['l', 'r'] as Side[]) {
+    const n = side === 'l' ? 1 : -1;
+    add(bone(rig, `${side}Shoulder`, `${side}Elbow`, b.armR, b.foreR * 1.05, skin), `body.upperarm${n}`);
+    add(bone(rig, `${side}Elbow`, `${side}Wrist`, b.foreR, b.wristR, skin), `body.forearm${n}`);
+    const hand = bone(rig, `${side}Wrist`, `${side}Hand`, b.wristR * 1.15, b.wristR * 0.9, skin);
+    add(hand, `body.hand${n}`);
+    add(bone(rig, `${side}Hip`, `${side}Knee`, b.thighR, b.kneeR, skin), `body.thigh${n}`);
+    add(bone(rig, `${side}Knee`, `${side}Ankle`, b.calfR, b.ankleR, skin), `body.calf${n}`);
+    add(attachFoot(side, capsuleFoot(b, n * b.hipX * 1.04, skin, 0.2, 0.05, 0.04)), `body.foot${n}`);
   }
 
   // garments
   const sleeves = (it: Item, d: number, kind: 'short' | 'long' | 'none', name: string) => {
     if (kind === 'none') return;
     const mat = fabricFor(it);
-    for (const side of [1, -1]) {
-      const f = (v: THREE.Vector3) => (side > 0 ? v : mirror(v));
-      if (kind === 'short') {
-        const end = L.shoulder.clone().lerp(L.elbow, 0.5);
-        add(seg(f(L.shoulder), f(end), b.armR + d + 0.004, b.armR + d * 0.9 + 0.006, mat, 'start'), `${name}.sleeve${side}`);
-      } else {
-        add(seg(f(L.shoulder.clone().add(V(-0.01 * b.s, 0.005))), f(L.elbow), b.armR + d, b.foreR + d + 0.004, mat, 'start'), `${name}.sleeveU${side}`);
-        add(seg(f(L.elbow), f(L.wrist.clone().add(V(0, 0.012))), b.foreR + d + 0.004, b.wristR + d + 0.008, mat, 'none'), `${name}.sleeveL${side}`);
+    for (const side of ['l', 'r'] as Side[]) {
+      const n = side === 'l' ? 1 : -1;
+      if (kind === 'short') add(bone(rig, `${side}Shoulder`, `${side}Elbow`, b.armR + d + 0.004, b.armR + d * 0.9 + 0.006, mat, 'start', -0.02, 0.5), `${name}.sleeve${n}`);
+      else {
+        add(bone(rig, `${side}Shoulder`, `${side}Elbow`, b.armR + d, b.foreR + d + 0.004, mat, 'start', -0.03, 1), `${name}.sleeveU${n}`);
+        add(bone(rig, `${side}Elbow`, `${side}Wrist`, b.foreR + d + 0.004, b.wristR + d + 0.008, mat, 'none', 0, 0.95), `${name}.sleeveL${n}`);
       }
     }
   };
@@ -185,16 +250,13 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
     const wide = fit === 'wide' || fit === 'relaxed' ? 1 : fit === 'slim' ? -0.6 : 0;
     add(torsoShell(b, 0.012, b.crotch - 0.035, b.waist + 0.02, mat, { closeBottom: true }), 'bottom.pelvis');
     const shortLen = bottom.sub === 'shorts' || bottom.sub === 'swim';
-    for (const side of [1, -1]) {
-      const x = side * b.hipX;
-      const top = legTop(x), knee = legKnee(x), ankle = legAnkle(x);
+    for (const side of ['l', 'r'] as Side[]) {
+      const n = side === 'l' ? 1 : -1;
       const thigh = b.thighR + 0.016 + wide * 0.012, knr = b.kneeR + 0.022 + wide * 0.018, hem = b.ankleR + 0.03 + wide * 0.03;
-      if (shortLen) {
-        const end = top.clone().lerp(knee, bottom.sub === 'swim' ? 0.6 : 0.88);
-        add(seg(top, end, thigh, thigh * 0.92, mat, 'start'), `bottom.leg${side}`);
-      } else {
-        add(seg(top, knee, thigh, knr, mat, 'start'), `bottom.thigh${side}`);
-        add(seg(knee, V(ankle.x, ankle.y + 0.01), knr, hem, mat, 'none'), `bottom.shin${side}`);
+      if (shortLen) add(bone(rig, `${side}Hip`, `${side}Knee`, thigh, thigh * 0.92, mat, 'start', 0, bottom.sub === 'swim' ? 0.6 : 0.88), `bottom.leg${n}`);
+      else {
+        add(bone(rig, `${side}Hip`, `${side}Knee`, thigh, knr, mat, 'start'), `bottom.thigh${n}`);
+        add(bone(rig, `${side}Knee`, `${side}Ankle`, knr, hem, mat, 'none', 0, 0.97), `bottom.shin${n}`);
       }
     }
   }
@@ -252,16 +314,17 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
   if (shoes) {
     const mat = fabricFor(shoes);
     const sh = SUB[shoes.sub]?.shape;
-    for (const side of [1, -1]) {
-      const x = side * b.hipX * 1.04;
+    for (const side of ['l', 'r'] as Side[]) {
+      const n = side === 'l' ? 1 : -1;
+      const x = n * b.hipX * 1.04;
       if (sh === 'sneaker') {
-        add(capsuleFoot(b, x, mat, 0.2, 0.068, 0.052), `shoes.upper${side}`);
+        add(attachFoot(side, capsuleFoot(b, x, mat, 0.2, 0.068, 0.052)), `shoes.upper${n}`);
         const sole = new THREE.Mesh(new THREE.BoxGeometry(0.105 * b.s, 0.03 * b.s, 0.31 * b.s), physical(shoes.colors[0] === 'black' ? '#1b1b1b' : '#f4f1ea', 0.7));
         sole.position.set(x, 0.015 * b.s, 0.06 * b.s);
-        add(sole, `shoes.sole${side}`);
+        add(attachFoot(side, sole), `shoes.sole${n}`);
       } else {
-        add(capsuleFoot(b, x, mat, 0.21, 0.055, 0.047), `shoes.upper${side}`);
-        if (sh === 'boot') add(seg(V(x, 0.03), V(x, b.ankle + 0.12 * b.s), b.ankleR + 0.03, b.ankleR + 0.026, mat, 'none'), `shoes.shaft${side}`);
+        add(attachFoot(side, capsuleFoot(b, x, mat, 0.21, 0.055, 0.047)), `shoes.upper${n}`);
+        if (sh === 'boot') add(bone(rig, `${side}Ankle`, `${side}Knee`, b.ankleR + 0.03, b.ankleR + 0.026, mat, 'none', -0.12, 0.25), `shoes.shaft${n}`);
       }
     }
   } else {
@@ -291,8 +354,6 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
   const wrist = get('wrist');
   if (wrist) {
     const sleeveCover = !!(coat || jacket || mid || (base && !SHORT_SLEEVE.has(base.sub) && !NO_SLEEVE.has(base.sub)));
-    const pos = L.wrist.clone().add(V(0, 0.022 * b.s));
-    const dir = L.wrist.clone().sub(L.elbow).normalize();
     const g = new THREE.Group();
     const r = b.wristR + (sleeveCover ? 0.014 : 0.004);
     if (wrist.group === 'watch') {
@@ -304,8 +365,7 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
     } else {
       g.add(new THREE.Mesh(new THREE.TorusGeometry(r, (wrist.jewelry?.widthMm ?? 3) / 2000 * 1.2, 8, 40), metal(wrist)));
     }
-    g.position.copy(pos);
-    g.quaternion.setFromUnitVectors(V(0, 0, 1), dir);
+    rig.wrists.push({ side: 'l', obj: g });
     add(g, 'wrist');
   }
   const hat = get('head');
@@ -325,6 +385,7 @@ export function buildFigure(p: AvatarParams, look: WornLook, items: Item[]): THR
     const glass = new THREE.MeshPhysicalMaterial({ color: '#111', roughness: 0.1, clearcoat: 1 });
     for (const side of [1, -1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02 * b.s, 0.02 * b.s, 0.004, 24), glass); l.rotation.x = Math.PI / 2; l.position.set(side * 0.03 * b.s, b.headY + 0.012 * b.s, 0.088 * b.s); add(l, `eyes${side}`); }
   }
+  rig.update();
   return root;
 }
 
@@ -336,4 +397,48 @@ export function disposeGroup(g: THREE.Object3D) {
       (Array.isArray(m.material) ? m.material : [m.material]).forEach((mt) => mt.dispose());
     }
   });
+}
+
+// ---------- live movement: MediaPipe world landmarks -> rig ----------
+export interface Landmark { x: number; y: number; z: number; visibility?: number }
+const IDX = { l: { sh: 11, el: 13, wr: 15, idx: 19, hip: 23, kn: 25, an: 27 }, r: { sh: 12, el: 14, wr: 16, idx: 20, hip: 24, kn: 26, an: 28 } };
+const toV = (l: Landmark) => new THREE.Vector3(l.x, -l.y, -l.z);
+
+/**
+ * Retarget a detected pose onto the figure: keeps the figure's own bone lengths,
+ * copies limb directions and torso turn, with smoothing. Returns the torso yaw (radians).
+ */
+export function applyPose(rig: Rig, lm: Landmark[], smooth = 0.45): number {
+  if (!lm || lm.length < 29) return 0;
+  const S = toV(lm[11]).sub(toV(lm[12]));
+  let yaw = Math.atan2(-S.z, S.x);
+  yaw = Math.max(-1.2, Math.min(1.2, yaw));
+  const inv = new THREE.Quaternion().setFromAxisAngle(UP, -yaw);
+  const J = rig.joints, R = rig.rest;
+  const ok = (i: number) => (lm[i].visibility ?? 1) >= 0.5;
+  const dirOf = (key: string, from: number, to: number, restA: JName, restB: JName) => {
+    const target = ok(from) && ok(to) ? toV(lm[to]).sub(toV(lm[from])).applyQuaternion(inv).normalize() : R[restB].clone().sub(R[restA]).normalize();
+    const cur = rig.dirs[key] ?? R[restB].clone().sub(R[restA]).normalize();
+    rig.dirs[key] = cur.lerp(target, 1 - smooth).normalize();
+    return rig.dirs[key];
+  };
+  for (const side of ['l', 'r'] as Side[]) {
+    const i = IDX[side];
+    const len = (a: JName, b: JName) => R[b].distanceTo(R[a]);
+    J[`${side}Shoulder`].copy(R[`${side}Shoulder`]);
+    J[`${side}Elbow`].copy(J[`${side}Shoulder`]).addScaledVector(dirOf(`${side}u`, i.sh, i.el, `${side}Shoulder`, `${side}Elbow`), len(`${side}Shoulder`, `${side}Elbow`));
+    J[`${side}Wrist`].copy(J[`${side}Elbow`]).addScaledVector(dirOf(`${side}f`, i.el, i.wr, `${side}Elbow`, `${side}Wrist`), len(`${side}Elbow`, `${side}Wrist`));
+    J[`${side}Hand`].copy(J[`${side}Wrist`]).addScaledVector(dirOf(`${side}h`, i.wr, i.idx, `${side}Wrist`, `${side}Hand`), len(`${side}Wrist`, `${side}Hand`));
+    J[`${side}Hip`].copy(R[`${side}Hip`]);
+    J[`${side}Knee`].copy(J[`${side}Hip`]).addScaledVector(dirOf(`${side}t`, i.hip, i.kn, `${side}Hip`, `${side}Knee`), len(`${side}Hip`, `${side}Knee`));
+    J[`${side}Ankle`].copy(J[`${side}Knee`]).addScaledVector(dirOf(`${side}c`, i.kn, i.an, `${side}Knee`, `${side}Ankle`), len(`${side}Knee`, `${side}Ankle`));
+  }
+  rig.update();
+  return yaw;
+}
+
+export function resetPose(rig: Rig) {
+  for (const k of Object.keys(rig.rest) as JName[]) rig.joints[k].copy(rig.rest[k]);
+  rig.dirs = {};
+  rig.update();
 }

@@ -15,6 +15,7 @@
 | Kalender, Statistik, Wäsche, Outfit Studio mit PNG | fertig (Basis) |
 | Favoriten: Looks, Kombis, Teile | fertig |
 | Anprobe: 3D-Figur und Foto-Anprobe | fertig (Simulation) |
+| Anprobe: Mitbewegen per Kamera | fertig, Praxistest offen |
 | Eigener Blender-Avatar (GLB), realistische KI-Anprobe | Roadmap |
 | Backup, Wiederherstellen, CSV, Sperre, Demo, Startprofil | fertig |
 | Englisch | teilweise |

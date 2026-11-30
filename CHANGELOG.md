@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0 · 30.11.2026
+- Anprobe **Mitbewegen**: Frontkamera erkennt die Körperhaltung (MediaPipe Pose Landmarker lite, Apache-2.0, selbst gehostet, läuft im Browser), die 3D-Figur folgt live als Spiegelbild. Figur auf Gelenke umgebaut (Rig), Ärmel, Hosenbeine, Schuhe und Uhr folgen mit. Kamerabild bleibt auf dem Gerät.
+
 ## 0.3.0 · 30.11.2026
 - Neuer Tab **Anprobe**: 3D-Figur (three.js, eigene Geometrie) mit Grösse, Statur und Hautton, trägt die echten Teile in Farbe, Material und Schichtung, Kette und Uhr am linken Handgelenk, drehen, zoomen, als Bild speichern. Foto-Anprobe: freigestellte Kleiderfotos auf eigenem Ganzkörperfoto verschieben, skalieren, als Bild speichern. „Anprobieren“ auf jeder Look-Karte.
 - Datenschutz: Beispielorte aus Platzhaltern und Doku entfernt.

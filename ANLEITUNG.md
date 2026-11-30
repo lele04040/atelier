@@ -34,7 +34,7 @@ Auf Mac oder Windows: Link in Chrome oder Edge öffnen, in der Adresszeile auf �
 Profil → Reisen → Neue Reise. Ort suchen, Daten, Aktivitäten, Gepäck. ATELIER holt das Wetter und packt aus deiner Garderobe, mit Tages-Outfits, Duft, Deo und Pflege in Reisegrösse.
 
 ## 6. Anprobe
-Tab **Anprobe**: Deine 3D-Figur trägt den Look des Tages, einen Lieblingslook oder Teile, die du antippst. Mit dem Finger drehen, zoomen, unter dem Regler-Symbol Grösse, Statur und Hautton einstellen. **Auf meinem Foto**: Ganzkörperfoto wählen, deine freigestellten Kleiderfotos darüber schieben. Beides ist eine Simulation für Farben und Kombination, keine echte Passform.
+Tab **Anprobe**: Deine 3D-Figur trägt den Look des Tages, einen Lieblingslook oder Teile, die du antippst. Mit dem Finger drehen, zoomen, unter dem Regler-Symbol Grösse, Statur und Hautton einstellen. **Auf meinem Foto**: Ganzkörperfoto wählen, deine freigestellten Kleiderfotos darüber schieben. **Mitbewegen**: Handy hinstellen, 2 bis 3 Meter zurück, ganzer Körper im Bild. Die Figur macht deine Bewegungen nach wie ein Spiegel. Beides ist eine Simulation für Farben und Kombination, keine echte Passform.
 
 ## 6b. Favoriten
 Herz auf jedem Teil in der Garderobe, **Lieblingslook** auf jedem Look, und unter Profil → Favoriten eigene **Lieblingskombis** (z. B. schwarze Anzugshose + weisse Sneakers). Kombis bevorzugt ATELIER in deinen Vorschlägen und erstellt auf Tipp einen Look daraus.
