@@ -25,7 +25,9 @@ export function ItemImage({ item, className, prefer = 'cutout', fit = 'contain' 
   const id = item ? (prefer === 'original' ? item.imageId ?? item.thumbId : prefer === 'thumb' ? item.thumbId ?? item.cutoutId ?? item.imageId : item.cutoutId ?? item.thumbId ?? item.imageId) : undefined;
   const url = useImageUrl(id);
   if (!item) return <div className={cx('rounded-2xl bg-photo', className)} />;
-  if (url) return <img src={url} alt={item.name} className={cx(fit === 'cover' ? 'object-cover' : 'object-contain', className)} draggable={false} loading="lazy" />;
+  // real photos without cut-out fill the tile (like product shots); cut-outs float with padding
+  const isPhoto = !!url && id !== item.cutoutId && prefer !== 'original';
+  if (url) return <img src={url} alt={item.name} className={cx(fit === 'cover' || isPhoto ? 'object-cover' : 'object-contain', className)} style={isPhoto ? { padding: 0 } : undefined} draggable={false} loading="lazy" />;
   const shape = SUB[item.sub]?.shape ?? 'tee';
   const scentTint = item.group === 'fragrance' ? ({ hot: 'lightblue', all: 'anthracite', cold: 'camel' } as const)[weatherProfile(item)] : undefined;
   return <Garment shape={shape} color={item.colors[0] || (item.group === 'jewelry' || item.group === 'watch' ? 'silver' : scentTint ?? 'offwhite')} cross={item.sub === 'cross_necklace'} className={className} />;
