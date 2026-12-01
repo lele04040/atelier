@@ -7,6 +7,7 @@ import { describe } from '../lib/weather';
 import { fmtDate, fmtTemp } from '../lib/i18n';
 import { generate, evaluate, seedFrom, type Look, type EngineCtx } from '../engine/outfit';
 import { OCCASIONS } from '../engine/occasions';
+import { freshIdeas } from '../engine/ideas';
 import { Button, Chip, ChipRow, Empty, Page, Section, cx, toast } from '../ui/kit';
 import { LookCard } from '../ui/LookCard';
 import { Collage } from '../ui/media';
@@ -48,6 +49,9 @@ export default function Today() {
 
   const wx = base.ctxFor(occasion);
   const ctx: EngineCtx = { items, profile, learned, occasion, weather: wx, recent, seed: seedFrom(today() + occasion) + shuffle * 97, count: 4, favoriteCombos: base.favoriteCombos };
+  const allWear = useLiveQuery(() => db.wear.toArray(), []) ?? [];
+  const allOutfits = useLiveQuery(() => db.outfits.toArray(), []) ?? [];
+  const ideas = useMemo(() => (items.filter((i) => ['tops', 'shirts', 'knit', 'bottoms', 'shoes'].includes(i.group)).length >= 6 ? freshIdeas({ items, profile, learned, weather: base.ctxFor('daily'), recent, seed: seedFrom('ideas' + today()), favoriteCombos: base.favoriteCombos }, allWear, allOutfits) : []), [items, allWear.length, allOutfits.length, learned, profile]);
   const favLooks = useLiveQuery(() => db.outfits.filter((o) => !!o.favorite && o.kind !== 'combo').toArray(), []) ?? [];
   const result = useMemo(() => (items.length ? generate(ctx) : { looks: [], missing: [] }), [items, occasion, shuffle, wx?.feels, wx?.rain, learned, profile, base.favoriteCombos]);
   const planned = useMemo(() => (plan ? evaluate(plan.slots, { ...ctx, occasion: plan.occasion || occasion }) : null), [plan, items]);
@@ -132,6 +136,21 @@ export default function Today() {
         )}
         {wardrobeCount > 0 && wardrobeCount < 8 && <p className="t-small mt-3 text-muted">Tipp: Ab etwa 15 Kleidungsstücken werden die Looks deutlich abwechslungsreicher.</p>}
       </Section>
+
+      {ideas.length > 0 && (
+        <Section title="Neue Ideen von ATELIER" action={<span className="t-small text-muted">noch nie getragen</span>}>
+          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+            {ideas.map((l, i) => (
+              <button key={i} onClick={() => { setOverride(l); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="press card w-[70%] shrink-0 snap-start p-3 text-left sm:w-[44%]">
+                <div className="mb-2 flex items-baseline justify-between"><span className="rounded-full bg-accent px-2 py-0.5 text-[0.62rem] font-medium tracking-wider text-on-ink">NEU</span><span className="font-serif text-xl">{grade(l.score)}</span></div>
+                <Collage slots={l.slots} items={items} layout="grid" />
+                <div className="mt-2 truncate font-serif text-lg">{l.title}</div>
+                <div className="t-small truncate text-muted">{OCCASIONS.find((o) => o.id === l.occasion)?.de}</div>
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {favLooks.length > 0 && (
         <Section title="Deine Lieblingslooks" action={<button onClick={() => go('/favorites')} className="t-small text-muted">Alle</button>}>

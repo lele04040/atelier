@@ -1,6 +1,6 @@
 # Projektstand ATELIER
 
-**Stand 30.11.2026 · Version 0.5 · Phase 1 bis 3, Favoriten, 3D-Anprobe mit Live-Bewegung, echte Produktbilder**
+**Stand 01.12.2026 · Version 0.6 · Phase 1 bis 3, Favoriten, 3D-Anprobe mit Live-Bewegung, echte Produktbilder**
 
 ## JETZT DRAN
 1. Ersteller: https://lele04040.github.io/atelier/ in Safari öffnen, zum Home-Bildschirm hinzufügen, „Loslegen“, Standort freigeben, erste 15 Teile scannen, Feedback geben.
@@ -16,13 +16,14 @@
 - [x] Phase 3: Look-Engine mit 12 Kriterien, Wetter (Open-Meteo), Schmuckregeln, Duft und Sprühstösse, Deo-Verträglichkeit, Collagen und PNG-Export, Feedback und Lernen, Look des Tages, Look-Check mit Claude-Brücke, Chat-Stylist, Wochenplan
 - [x] Favoriten: Lieblingslooks, Lieblingskombis (fliessen in die Vorschläge ein), Lieblingsteile, eigener Bereich, Herz in der Garderobe
 - [x] Anprobe-Tab: 3D-Figur (Simulation) und Foto-Anprobe, lazy geladen (three.js 0.187)
+- [x] Neue Ideen (täglich, nie getragene Kombinationen), Anzahl gleicher Teile, Produkterkennung per Claude-Brücke
 - [x] Echte Bilder: Foto, Einfügen, Bild-Link, Shop-Link, automatische Suche (Open Beauty Facts) mit Bestätigung, Übersicht `/photos`. Live getestet: Dior Sauvage per Namenssuche, CeraVe per Barcode mit echtem Foto
 - [x] Mitbewegen: Live-Körpererkennung über die Frontkamera (MediaPipe, lokal), Figur spiegelt die Bewegung. Mit echter Person noch vom Ersteller zu testen (Testumgebung hat nur eine Fake-Kamera)
 - [x] Start mit einem Knopf: Stil-Profil vorbelegt, Standort per Tipp, Startprofil-Code optional per Zwischenablage
 - [x] Vorgezogen aus Phase 4: Reisen mit Packliste, Entdecken und Wunschliste, Kalender, Statistik, Wäsche, Grooming-Routinen mit Wirkstoff-Konflikten
 
 ## Teststatus
-`npm test`: 28 Tests grün (Engine, Regeln, Duft, Deo, Routinen, Reise, Parser, Backup). Playwright-Durchlauf auf iPhone-14-Grösse hell und dunkel ohne Konsolenfehler, Foto-Scan bis Speichern geprüft.
+`npm test`: 29 Tests grün (Engine, Regeln, Duft, Deo, Routinen, Reise, Parser, Backup). Playwright-Durchlauf auf iPhone-14-Grösse hell und dunkel ohne Konsolenfehler, Foto-Scan bis Speichern geprüft.
 
 ## Bekannte Grenzen
 - Live-Wetter in der Entwicklungsumgebung teils durch das gemeinsame Open-Meteo-Tageslimit (429) begrenzt. In der App: Cache und manuelle Eingabe.

@@ -219,3 +219,15 @@ describe('Real images', () => {
     expect(proxied('https://images.example.com/a b.jpg')).toContain('wsrv.nl/?url=https%3A%2F%2Fimages.example.com%2Fa%20b.jpg');
   });
 });
+
+describe('New ideas', () => {
+  it('suggests only combinations that were never worn or saved', async () => {
+    const { freshIdeas } = await import('../src/engine/ideas');
+    const first = freshIdeas({ items, profile, learned: DEFAULT_LEARNED, weather: WEATHER_PRESETS.autumn, seed: 5 }, [], []);
+    expect(first.length).toBeGreaterThan(0);
+    const worn = first.map((l) => ({ itemIds: Object.values(l.slots).filter(Boolean) as string[] }));
+    const second = freshIdeas({ items, profile, learned: DEFAULT_LEARNED, weather: WEATHER_PRESETS.autumn, seed: 5 }, worn, []);
+    const key = (l: any) => ['base', 'mid', 'jacket', 'coat', 'bottom', 'shoes'].map((s) => l.slots[s] ?? '').join('|');
+    for (const l of second) expect(first.map(key)).not.toContain(key(l));
+  });
+});

@@ -44,6 +44,7 @@ export function ItemTile({ item, onClick, sub, badge }: { item: Item; onClick?: 
         <ItemImage item={item} className="absolute inset-0 h-full w-full p-4" />
         {badge && <div className="absolute left-2 top-2">{badge}</div>}
         {item.demo && <div className="absolute right-2 top-2 rounded-full bg-white/80 px-2 py-0.5 text-[0.62rem] tracking-wider text-[#625e57]">DEMO</div>}
+        {(item.quantity ?? 1) > 1 && <div className="absolute bottom-2 left-2 rounded-full bg-[#161514] px-2 py-0.5 text-[0.7rem] font-medium text-white">×{item.quantity}</div>}
         <button onClick={toggleFav} aria-label={item.favorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten'} className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[#161514] backdrop-blur">
           <Heart size={16} className={item.favorite ? 'fill-[#7d6544] text-[#7d6544]' : ''} />
         </button>

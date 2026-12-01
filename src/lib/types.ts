@@ -105,6 +105,7 @@ export interface Item {
   material?: string;
   fit?: Fit;
   size?: string;
+  quantity?: number; // e.g. 5 identical basic tees
   formality?: number; // 1..5 override
   warmth?: number; // override
   seasons?: Season[];

@@ -28,6 +28,10 @@ Jedes Teil soll ein echtes Bild haben, damit Looks und Anprobe realistisch ausse
 - **Bild einfügen**: im Shop oder bei „Im Web suchen“ das Produktbild lange drücken, „Kopieren“, zurück in ATELIER, „Bild einfügen“.
 - **Shop-Link** beim Scannen: holt Bild und Name, wenn der Shop es erlaubt.
 
+**So sehen deine Bilder aus wie im Shop:** Am schönsten ist das echte Shop-Bild (kopieren, einfügen). Eigene Fotos: Teil flach auf ein weisses Laken oder an eine weisse Tür, Tageslicht, gerade von oben, ganzes Teil im Bild. ATELIER stellt es dann frei. Unbekanntes Teil: „Mit Claude erkennen“ oder Google-App mit Lens, dann das gefundene Shop-Bild kopieren und einfügen.
+
+**Gleiche Teile:** 5 gleiche weisse T-Shirts einmal erfassen und „Anzahl“ auf 5 stellen. Schnitt (Slim, Regular) und Grösse stehen im selben Teil.
+
 ## 3. Jeden Tag
 **Heute** zeigt Wetter, Look des Tages mit Note x,x/10 und Begründung, Kette sichtbar oder darunter, Uhr oder Armband, Parfüm mit Sprühstössen und das passende Deo. Anlass oben wählen, Teile mit den Pfeilen tauschen, **Getragen** tippen.
 

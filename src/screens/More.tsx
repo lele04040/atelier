@@ -102,7 +102,7 @@ export function Analytics() {
     <Page backBtn kicker="Deine Garderobe in Zahlen" title="Statistik">
       {!owned.length ? <Empty title="Noch keine Daten" /> : <>
         <div className="grid grid-cols-2 gap-3">
-          <Tile label="Teile" value={owned.length} />
+          <Tile label="Teile" value={owned.reduce((a, i) => a + (i.quantity ?? 1), 0)} />
           <Tile label="Outfits gespeichert" value={outfits} />
           <Tile label="Looks getragen" value={wear.length} />
           <Tile label="Ø Kosten pro Tragen" value={cpw !== undefined ? fmtMoney(cpw, 'CHF') : '–'} />

@@ -64,6 +64,13 @@ export function ItemEditor({ value, onChange }: { value: Item; onChange: (i: Ite
             <Field label="Grösse"><Input value={it.size ?? ''} onChange={(e) => set({ size: e.target.value || undefined })} /></Field>
             <Field label="Muster"><Input value={it.pattern ?? ''} onChange={(e) => set({ pattern: e.target.value || undefined })} placeholder="uni, Streifen" /></Field>
           </div>
+          <Field label="Anzahl gleicher Teile" hint="Zum Beispiel 5 gleiche weisse T-Shirts: einmal erfassen, Anzahl 5.">
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => set({ quantity: Math.max(1, (it.quantity ?? 1) - 1) })} className="press grid h-10 w-10 place-items-center rounded-full border border-line text-lg">−</button>
+              <span className="w-8 text-center font-serif text-2xl tabular-nums">{it.quantity ?? 1}</span>
+              <button type="button" onClick={() => set({ quantity: (it.quantity ?? 1) + 1 })} className="press grid h-10 w-10 place-items-center rounded-full border border-line text-lg">+</button>
+            </div>
+          </Field>
           <Field label={`Formalität ${(it.formality ?? SUB[it.sub]?.formality ?? 3).toFixed(1)}`} hint="1 sehr leger, 5 sehr formell. Standard kommt aus der Kategorie.">
             <input type="range" min={1} max={5} step={0.1} value={it.formality ?? SUB[it.sub]?.formality ?? 3} onChange={(e) => set({ formality: Number(e.target.value) })} className="w-full accent-[var(--ink)]" />
           </Field>

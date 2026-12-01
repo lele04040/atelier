@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Camera, ClipboardPaste, Link2, Search, Sparkles, Wand2 } from 'lucide-react';
+import { Camera, ClipboardPaste, Link2, Search, Sparkles, Wand2, MessageCircle } from 'lucide-react';
+import { copyAndOpen } from '../engine/claude';
+import { usePrefs } from '../lib/settings';
 import type { Item } from '../lib/types';
 import { db, saveImage } from '../lib/db';
 import { loadBitmap, toCanvas } from '../lib/image';
@@ -19,11 +21,21 @@ export function RealImagePanel({ item, onChange, autoSearch }: { item: Item; onC
   const [link, setLink] = useState('');
   const [pasteBox, setPasteBox] = useState(false);
   const canAuto = AUTO_GROUPS.includes(item.group) && !!(item.name || item.barcode);
+  const prefs = usePrefs();
+  const recognise = async () => {
+    const ok = await copyAndOpen('Erkenne das Produkt auf meinem Foto (Kleidung, Schuh, Schmuck, Parfüm oder Pflege). Antworte kurz in dieser Form:\nName: …\nMarke: …\nFarbe: …\nMaterial: …\nKategorie: …\nSuchbegriff für ein Shop-Produktbild: …\nWenn du unsicher bist, sag es und nenne das ähnlichste Produkt.', prefs.claudeUrl);
+    toast(ok ? 'Text kopiert. In Claude einfügen und Foto anhängen.' : 'Claude geöffnet');
+  };
 
   const use = async (blob: Blob | null, source: ImageSourceKind, credit?: string) => {
     if (!blob) { toast('Bild konnte nicht geladen werden'); return; }
     setBusy('Bild wird freigestellt');
-    try { onChange(await attachImage(item, blob, source, credit)); toast('Echtes Bild gespeichert'); setCands(null); }
+    try {
+      const next = await attachImage(item, blob, source, credit);
+      onChange(next);
+      setCands(null);
+      toast(next.cutoutId || source !== 'photo' ? 'Echtes Bild gespeichert' : 'Hintergrund zu unruhig. Auf weissem Laken neu fotografieren oder KI-Freistellen.');
+    }
     finally { setBusy(null); }
   };
   const auto = async () => {
@@ -75,8 +87,9 @@ export function RealImagePanel({ item, onChange, autoSearch }: { item: Item; onC
         <Button size="sm" variant="secondary" icon={<ClipboardPaste size={15} />} onClick={paste}>Bild einfügen</Button>
         <Button size="sm" variant="secondary" icon={<Search size={15} />} onClick={() => window.open(webImageSearchUrl(item), '_blank', 'noopener')}>Im Web suchen</Button>
         <Button size="sm" variant="secondary" icon={<Link2 size={15} />} onClick={() => setLinkOpen(!linkOpen)}>Bild-Link</Button>
+        <Button size="sm" variant="secondary" icon={<MessageCircle size={15} />} onClick={recognise}>Mit Claude erkennen</Button>
       </div>
-      <p className="t-small mt-2 text-faint">Im Shop oder in der Websuche ein Bild lange drücken, „Kopieren“, dann hier „Bild einfügen“.</p>
+      <p className="t-small mt-2 text-faint">Shop-Look: Produktbild im Shop oder in „Im Web suchen“ lange drücken, „Kopieren“, hier „Bild einfügen“. Unbekanntes Teil: „Mit Claude erkennen“ oder in der Google-App mit Lens fotografieren, dann das gefundene Shop-Bild kopieren. Eigenes Foto: flach auf ein weisses Laken, Tageslicht, von oben, ganzes Teil im Bild.</p>
       {pasteBox && (
         <div
           contentEditable

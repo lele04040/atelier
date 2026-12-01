@@ -52,7 +52,7 @@ export default function Wardrobe() {
 
   const owned = items.filter((i) => !['sold', 'archived', 'wishlist'].includes(i.status));
   return (
-    <Page kicker={`${owned.length} Teile`} title="Garderobe" action={<IconBtn label="Hinzufügen" onClick={() => go('/scan')}><Plus size={18} /></IconBtn>}>
+    <Page kicker={`${owned.reduce((a, i) => a + (i.quantity ?? 1), 0)} Teile`} title="Garderobe" action={<IconBtn label="Hinzufügen" onClick={() => go('/scan')}><Plus size={18} /></IconBtn>}>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3.5 top-3.5 text-faint" />

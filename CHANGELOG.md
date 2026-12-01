@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 · 01.12.2026
+- **Neue Ideen von ATELIER** auf Heute: probiert selbst Kombinationen und zeigt täglich Looks, die noch nie getragen oder gespeichert wurden.
+- **Anzahl gleicher Teile** (z. B. 5× weisses Slim-Fit-Shirt in M), Badge in der Garderobe, Zählung in Statistik.
+- **Mit Claude erkennen** im Bild-Feld (Produkt auf Foto benennen lassen), Anleitung für Shop-Look-Bilder und Google Lens, Hinweis bei unruhigem Hintergrund.
+
 ## 0.5.0 · 30.11.2026
 - **Echte Bilder:** Jedes Teil bekommt ein echtes Produktbild über Foto, „Bild einfügen“ (aus Shop oder Websuche kopiert), Bild-Link, Shop-Link (Link-Vorschau) oder „Automatisch finden“ (Open Beauty Facts für Parfüm, Deo, Pflege; Auswahl bestätigt der Nutzer). Bilder werden über den freien Bild-Proxy wsrv.nl geladen, freigestellt und lokal gespeichert. Neue Übersicht „Echte Bilder“, Hinweise auf Heute und in der Garderobe.
 
